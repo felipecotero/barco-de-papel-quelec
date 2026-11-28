@@ -80,18 +80,29 @@
             <label class="busqueda" for="buscar">Buscar pieza
               <input type="search" id="buscar" placeholder="Nombre o código" autocomplete="off">
             </label>
-            <label for="filtro-estado">Estado
+            <label for="filtro-estado">Filtrar por estado
               <select id="filtro-estado">
                 <option value="">Todos</option>
+                <optgroup label="Etiqueta del objeto">
+                  <option value="no_existe">No existe</option>
+                  <option value="empezando">Empezando</option>
+                  <option value="casi_lista">Casi lista</option>
+                  <option value="lista">Lista</option>
+                  <option value="asignada">Asignada</option>
+                  <option value="sin_confirmar">Por confirmar</option>
+                </optgroup>
+                <optgroup label="Recepción">
                 <option value="sin_revisar">Sin revisar</option>
                 <option value="recibido">Recibida</option>
                 <option value="con_detalles">Recibida con pendientes</option>
                 <option value="parcial">Entrega parcial</option>
                 <option value="no_entregado">No entregada</option>
+                </optgroup>
               </select>
             </label>
           </div>
-          <div id="fichas"></div>
+          <p class="pista">Las etiquetas iniciales se basan en el seguimiento revisado el 28 de noviembre. Puedes ajustarlas al revisar cada objeto.</p>
+        <div id="fichas"></div>
         </div>
         <div role="tabpanel" id="panel-asignaciones" aria-labelledby="tab-asignaciones" hidden>
           <div class="titulo-asignaciones">

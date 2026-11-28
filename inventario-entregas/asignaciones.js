@@ -237,6 +237,7 @@ window.InventarioAsignaciones = (() => {
             const reg = nodo('div', undefined, 'asignacion');
             const cuerpo = nodo('div');
             cuerpo.append(nodo('strong', p.elemento), nodo('p', p.id + ' · ' + a.cantidad + (Number(a.cantidad) === 1 ? ' unidad' : ' unidades') + (a.pieza ? ' · ' + a.pieza : ''), 'pista'));
+            cuerpo.append(nodo('span', 'Asignada', 'etiqueta-asignada'));
             const acciones = nodo('div', undefined, 'acciones');
             acciones.append(boton('Editar', () => editar(p.id, indice)), boton('Quitar', () => quitar(p.id, indice, a)));
             reg.append(cuerpo, acciones);

@@ -7,7 +7,17 @@
     sin_revisar: 'Sin revisar', recibido: 'Recibida', con_detalles: 'Recibida con pendientes',
     parcial: 'Entrega parcial', no_entregado: 'No entregada'
   };
+  const etapas = {no_existe:'No existe', empezando:'Empezando', casi_lista:'Casi lista', lista:'Lista'};
   const fisica = estado => ['recibido', 'con_detalles', 'parcial'].includes(estado);
+  function referenciaEtapa(p, estado) {
+    if (estado === 'recibido') return 'lista';
+    if (estado === 'con_detalles') return 'casi_lista';
+    const inicial = p.etapaInicial || '';
+    return fisica(estado) && inicial === 'no_existe' ? '' : inicial;
+  }
+  function etapaVisible(p, registro) {
+    return registro.etapa || referenciaEtapa(p,registro.estado);
+  }
   const campos = { fecha:'fecha', lugar:'lugar', diligencia:'diligencia', entrega:'entrega', observaciones:'observacion-general' };
   const normalizar = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const clonar = valor => JSON.parse(JSON.stringify(valor));
@@ -88,6 +98,11 @@
     const estado = campo(form, p.id+'-estado', 'Estado de la entrega','select');
     for (const [v,t] of Object.entries(estados)) estado.add(new Option(t,v));
     estado.value = b.estado;
+    const etapa = campo(form,p.id+'-etapa','Etiqueta del objeto','select');
+    const referencia = new Option('', '');
+    etapa.add(referencia);
+    for (const [clave,texto] of Object.entries(etapas)) etapa.add(new Option(texto,clave));
+    etapa.value = b.etapa ?? anterior.etapa ?? '';
     const cantidad = campo(form,p.id+'-cantidad','Cantidad recibida','number',b.recibida);
     cantidad.min = '0'; cantidad.step = '1'; cantidad.inputMode = 'numeric';
     const lugar = campo(form,p.id+'-lugar','Lugar de llegada de esta pieza','text',b.lugar,'ancho');
@@ -101,8 +116,12 @@
     const descartar = nodo('button','Descartar edición','secundario'); descartar.type = 'button';
     descartar.hidden = !pendientes.has(p.id);
     botones.append(enviar,asignar,descartar); form.append(botones,mensaje); cuerpo.append(form); card.append(cuerpo);
-    function captura() { return {estado:estado.value,recibida:cantidad.value,lugar:lugar.value,observaciones:obs.value}; }
+    function captura() { return {estado:estado.value,etapa:etapa.value,recibida:cantidad.value,lugar:lugar.value,observaciones:obs.value}; }
     function disponibilidad() {
+      const sugerida=referenciaEtapa(p,estado.value);
+      referencia.textContent='Automática · '+(etapas[sugerida] || 'Por confirmar');
+      const soloEtapa=etapa.value!==(anterior.etapa||'') && estado.value===anterior.estado && cantidad.value===String(anterior.recibida) && lugar.value===anterior.lugar && obs.value===anterior.observaciones;
+      enviar.textContent=soloEtapa ? 'Guardar etiqueta' : 'Guardar recepción';
       cantidad.disabled = !fisica(estado.value); lugar.disabled = !fisica(estado.value);
       asignar.hidden = !fisica(estado.value);
       asignar.textContent = pendientes.has(p.id) || !fisica(anterior.estado)
@@ -120,9 +139,10 @@
       else if (cantidad.value==='0') cantidad.value='';
       disponibilidad(); editar();
     });
+    etapa.addEventListener('change',editar);
     for (const el of [cantidad,lugar,obs]) el.addEventListener('input',editar);
     descartar.addEventListener('click', () => { pendientes.delete(p.id); guardarBorradores(); actualizarTarjeta(p,true); });
-    form.addEventListener('submit', e => { e.preventDefault(); if (registrar(p,captura(),card)) { avisar('Recepción guardada · '+p.elemento); actualizarTarjeta(p,true); filtrar(); } });
+    form.addEventListener('submit', e => { e.preventDefault(); const soloEtapa=enviar.textContent==='Guardar etiqueta'; if (registrar(p,captura(),card)) { avisar((soloEtapa?'Etiqueta guardada · ':'Recepción guardada · ')+p.elemento); actualizarTarjeta(p,true); filtrar(); } });
     asignar.addEventListener('click', () => {
       if ((pendientes.has(p.id) || !fisica(anterior.estado)) && !registrar(p,captura(),card)) return;
       actualizarTarjeta(p,true); asignaciones.abrir(p.id);
@@ -140,25 +160,37 @@
       const el=$(p.id+'-'+campo); el.focus(); el.setCustomValidity(mensaje); el.reportValidity(); el.setCustomValidity(''); avisar(mensaje); return false;
     }
     if (fisica(b.estado) && (!Number.isSafeInteger(cantidad) || cantidad < 1)) return error('Indica cuántas unidades llegaron.','cantidad');
+    if (fisica(b.estado) && b.etapa==='no_existe') return error('Elige una etapa que corresponda a la pieza recibida.','etapa');
     const asignadas=anterior.asignaciones.reduce((total,a)=>total+a.cantidad,0);
     if (asignadas > Number(cantidad)) return error('Ya hay '+asignadas+' unidades asignadas. Ajusta primero las asignaciones de esta pieza.','estado');
     if (['con_detalles','parcial'].includes(b.estado) && !b.observaciones.trim()) return error('Anota qué detalle o qué parte queda pendiente.','observaciones');
     const siguiente=clonar(actual);
-    siguiente.partidas[p.id] = {...anterior,estado:b.estado,recibida:cantidad,lugar:fisica(b.estado)?(b.lugar.trim()||actual.lugar):'',observaciones:b.observaciones.trim(),registrado:new Date().toISOString(),revisadoPor:actual.diligencia};
+    siguiente.partidas[p.id] = {...anterior,estado:b.estado,etapa:b.etapa||'',recibida:cantidad,lugar:fisica(b.estado)?(b.lugar.trim()||actual.lugar):'',observaciones:b.observaciones.trim(),registrado:new Date().toISOString(),revisadoPor:actual.diligencia};
     if (!guardar(siguiente)) return false;
     pendientes.delete(p.id); guardarBorradores(); progreso(); asignaciones.render(); return true;
   }
   function actualizarTarjeta(p,recrear=false) {
     const card=tarjetas.get(p.id), a=fila(p.id);
     card.dataset.estado=a.estado;
-    card.querySelector('.estado-breve').textContent=estados[a.estado];
+    card.querySelector('.estado-breve').textContent='Recepción · '+estados[a.estado];
+    const grupo=card.querySelector('.etiquetas-pieza');
+    const clave=etapaVisible(p,a);
+    const etapa=nodo('span',etapas[clave]||'Por confirmar','etiqueta-etapa');
+    etapa.dataset.etapa=clave||'sin_confirmar';
+    etapa.title=a.etapa?'Etapa registrada en esta acta':(fisica(a.estado)?'Referencia según la recepción y el seguimiento':'Referencia inicial de la matriz de Progreso');
+    grupo.replaceChildren(etapa);
+    const asignadas=a.asignaciones.reduce((n,v)=>n+v.cantidad,0);
+    if (asignadas) {
+      const texto=a.recibida===1?'Asignada':'Asignada · '+asignadas+'/'+a.recibida+' recibidas';
+      grupo.append(nodo('span',texto,'etiqueta-asignada'));
+    }
     if (recrear) { card.querySelector('.ficha-cuerpo')?.remove(); if (card.open) editarFicha(p,card); }
   }
   function fichasIniciales() {
     const cont=$('fichas'); cont.replaceChildren(); tarjetas.clear();
     for (const p of catalogo) {
       const card=nodo('details',undefined,'ficha'); card.dataset.id=p.id;
-      const titulo=nodo('summary'); titulo.append(nodo('span',p.id,'ficha-codigo'),nodo('strong',p.elemento,'ficha-nombre'),nodo('span','','estado-breve'));
+      const titulo=nodo('summary'); titulo.append(nodo('span',p.id,'ficha-codigo'),nodo('strong',p.elemento,'ficha-nombre'),nodo('span',undefined,'etiquetas-pieza'),nodo('span','','estado-breve'));
       card.append(titulo); tarjetas.set(p.id,card); actualizarTarjeta(p);
       card.addEventListener('toggle',()=>{ if (card.open && !card.querySelector('form')) editarFicha(p,card); }); cont.append(card);
     }
@@ -168,7 +200,9 @@
     const term=normalizar($('buscar').value.trim()), filtro=$('filtro-estado').value;
     let n=0;
     for (const p of catalogo) {
-      const ver=(!filtro||fila(p.id).estado===filtro)&&normalizar(p.id+' '+p.elemento).includes(term);
+      const reg=fila(p.id);
+      const coincide=!filtro || reg.estado===filtro || (etapaVisible(p,reg)||'sin_confirmar')===filtro || (filtro==='asignada' && reg.asignaciones.length>0);
+      const ver=coincide&&normalizar(p.id+' '+p.elemento).includes(term);
       tarjetas.get(p.id).hidden=!ver; if (ver) n++;
     }
     $('resultados').textContent=n ? n+' de '+catalogo.length : 'Sin coincidencias';
@@ -209,7 +243,7 @@
   }
   function exportar(modo) {
     if (!datosCompletos() || !edicionesCerradas()) return;
-    const vista={...actual,generado:new Date().toISOString(),partidas:catalogo.map(p=>({...p,...fila(p.id)}))};
+    const vista={...actual,generado:new Date().toISOString(),partidas:catalogo.map(p=>({...p,...fila(p.id),etapa:etapaVisible(p,fila(p.id))}))};
     try { window.InventarioExportar[modo](vista); } catch (e) { avisar(e.message); }
   }
   try { actual=archivo.abrir(); } catch(e) { avisar('No se pudo abrir el inventario. '+e.message); return; }
@@ -219,7 +253,7 @@
       if (!fisica(fila(id).estado) || lista.reduce((s,a)=>s+a.cantidad,0)>fila(id).recibida) { avisar('Las asignaciones superan las unidades recibidas.'); return false; }
       const siguiente=clonar(actual); siguiente.partidas[id]={...fila(id),asignaciones:lista,revisadoPor:actual.diligencia,registrado:new Date().toISOString()};
       if (!guardar(siguiente)) return false;
-      if (!pendientes.has(id)) actualizarTarjeta(catalogo.find(p=>p.id===id),true); return true;
+      actualizarTarjeta(catalogo.find(p=>p.id===id),!pendientes.has(id)); filtrar(); return true;
     }
   });
   for (const [i,clave] of ['inventario','asignaciones'].entries()) {

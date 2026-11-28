@@ -7,6 +7,7 @@
   const activa = prefijo + 'activa';
   const esquema = 'quelec.inventario-entregas';
   const estados = new Set(['sin_revisar', 'recibido', 'con_detalles', 'parcial', 'no_entregado']);
+  const etapas = new Set(['', 'no_existe', 'empezando', 'casi_lista', 'lista']);
   const catalogo = new Set(window.CATALOGO_ENTREGAS.map(p => p.id));
   const formatoFolio = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}$/;
   const maxUnidades = 1000000;
@@ -62,6 +63,8 @@
     for (const id of Object.keys(a.partidas).sort()) {
       const p = a.partidas[id];
       exigir(catalogo.has(id) && objeto(p) && estados.has(p.estado) && Array.isArray(p.asignaciones) && p.asignaciones.length <= 500 && horaValida(p.registrado), 'Una partida no corresponde al catálogo o tiene un registro inválido.');
+      const etapa = p.etapa === undefined ? '' : p.etapa;
+      exigir(etapas.has(etapa), 'La etapa de la pieza no es válida.');
       const recibida = p.recibida === '' ? '' : entero(p.recibida, 0, maxUnidades);
       const fisico = p.estado !== 'sin_revisar' && p.estado !== 'no_entregado';
       if (fisico) exigir(recibida > 0, 'Indica cuántas unidades recibiste.');
@@ -77,7 +80,7 @@
         return {grupo:cadena(x.grupo, 256), interprete:cadena(x.interprete, 256), cantidad, pieza:cadena(x.pieza, 512)};
       });
       exigir(asignadas <= Number(recibida), 'Las asignaciones exceden la cantidad recibida.');
-      limpio.partidas[id] = {estado:p.estado, recibida, lugar:cadena(p.lugar, 512), observaciones:cadena(p.observaciones, 10000), asignaciones, revisadoPor:cadena(p.revisadoPor, 256), registrado:p.registrado};
+      limpio.partidas[id] = {estado:p.estado, etapa, recibida, lugar:cadena(p.lugar, 512), observaciones:cadena(p.observaciones, 10000), asignaciones, revisadoPor:cadena(p.revisadoPor, 256), registrado:p.registrado};
     }
     return limpio;
   }

@@ -2,7 +2,7 @@
 
 const alcance = self.registration.scope;
 const prefijo = 'quelec-inventario-entregas-' + new URL(alcance).pathname + '-';
-const cacheActual = prefijo + 'I53';
+const cacheActual = prefijo + 'I54';
 const direccion = ruta => new URL(ruta, alcance).href;
 const recursos = [
   'index.html', 'estilos.css', 'catalogo.js', 'archivo.js', 'asignaciones.js', 'exportar.js', 'inventario.js', 'offline.js',
