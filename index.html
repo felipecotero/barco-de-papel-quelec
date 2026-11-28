@@ -8,7 +8,7 @@
   <title>Quelec · Taller de objetos</title>
   <link rel="icon" href="assets/logo-grulla.svg">
   <link rel="stylesheet" href="shared/brand.css?v=I05">
-  <link rel="stylesheet" href="index.css?v=I52">
+  <link rel="stylesheet" href="index.css?v=I53">
   <script>const u=new URL(location.href);if(u.hash.includes('vista=')||u.searchParams.has('vista')||/^R0[5-8]/.test(u.searchParams.get('rev')||''))location.replace('barco.html'+u.search+u.hash);</script>
 </head>
 <body>
@@ -17,11 +17,17 @@
       <img src="assets/logo-grulla.svg" width="48" height="36" alt="">
       <span>QUELEC<small>Y LA SEMILLA DEL FUTURO</small></span>
     </a>
-    <a class="progress-link" href="avances-utileria/">
-      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 1.5-1.5M12 14l3-4"/></svg>
-      <span><small>Taller de Henry</small><strong>Avances de utilería</strong></span>
-      <span class="progress-arrow" aria-hidden="true">↗</span>
-    </a>
+    <nav class="taller-links" aria-label="Seguimiento de utilería">
+      <a class="progress-link" href="avances-utileria/">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 1.5-1.5M12 14l3-4"/></svg>
+        <span><small>Taller de Henry</small><strong>Avances de utilería</strong></span>
+        <span class="progress-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="progress-link inventory-link" href="inventario-entregas/">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="m8 14 2.5 2.5L16 11"/></svg>
+        <strong>Inventario de entregas</strong>
+      </a>
+    </nav>
   </header>
   <main>
     <div class="heading">

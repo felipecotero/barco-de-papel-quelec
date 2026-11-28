@@ -14,6 +14,8 @@ h1 {font-size:clamp(39px,5.5vw,76px); letter-spacing:-.035em;}
 h2 {font-size:clamp(28px,3.2vw,44px);}
 .bajada,.criterio,.aviso,#resultados,.entregas small {color:var(--suave);}
 .bajada {max-width:39em; margin:18px 0 0;}
+.inventario {display:inline-flex; align-items:center; gap:12px; min-height:44px; margin-top:14px; padding:8px 14px; border:1px solid #779781; border-radius:7px; background:#233933; color:#deefd8; text-decoration:none; font:600 .9rem/1.4 var(--font-subtitle);}
+.inventario:hover {background:#304b40;}
 .entregas {margin:0; padding-inline-start:22px; border-left:2px solid #799885;}
 .entregas>div+div {margin-top:16px;}
 .entregas dt,.busqueda label,.filtros legend {font:600 .78rem/1.5 Montserrat,Arial,sans-serif; color:var(--suave);}

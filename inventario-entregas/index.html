@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111c21">
+  <meta name="description" content="Inventario de recepción y asignación de la utilería de Quelec y la semilla del futuro.">
+  <title>Inventario de entregas · Taller de Objetos de Quelec</title>
+  <link rel="icon" href="../assets/logo-grulla.svg">
+  <link rel="stylesheet" href="../shared/brand.css">
+  <link rel="stylesheet" href="./estilos.css">
+  <script defer src="./catalogo.js"></script>
+  <script defer src="./archivo.js"></script>
+  <script defer src="./exportar.js"></script>
+  <script defer src="./asignaciones.js"></script>
+  <script defer src="./inventario.js"></script>
+  <script defer src="./offline.js"></script>
+</head>
+<body>
+  <a class="salto" href="#piezas">Ir al registro</a>
+  <header class="barra-taller">
+    <a class="identity" href="../" aria-label="Quelec, inicio del Taller de Objetos">
+      <img src="../assets/logo-grulla.svg" width="42" height="34" alt="">
+      <span>QUELEC<small>TALLER DE OBJETOS</small></span>
+    </a>
+    <a class="volver" href="../"><span aria-hidden="true">←</span> Volver al taller</a>
+  </header>
+
+  <main>
+    <div class="cabecera">
+      <h1>Inventario de entregas</h1>
+      <div class="avance">
+        <label for="progreso" id="progreso-texto">Cargando partidas…</label>
+        <progress id="progreso" max="45" value="0">0 de 45</progress>
+      </div>
+    </div>
+    <noscript><p class="nota">Activa JavaScript para diligenciar el inventario.</p></noscript>
+    <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
+    <div class="tablero">
+      <div class="panel-datos" id="recepcion">
+        <details class="panel" id="datos-acta">
+          <summary class="titular-desplegable">
+            <span><strong>Datos de recepción</strong><small id="datos-resumen">Fecha, lugar y responsables</small></span>
+          </summary>
+          <div class="formulario campos">
+            <label for="fecha">Fecha de la entrega
+              <input type="date" id="fecha" required>
+            </label>
+            <label for="lugar">Lugar de llegada
+              <input id="lugar" type="text" placeholder="Sede o espacio de recepción" required>
+            </label>
+            <label for="diligencia">Quién diligencia
+              <input id="diligencia" type="text" autocomplete="name" placeholder="Nombre y apellido" required>
+            </label>
+            <label for="entrega">Quién entrega
+              <input id="entrega" type="text" placeholder="Nombre y apellido">
+            </label>
+            <label class="ancho" for="observacion-general">Observaciones generales
+              <textarea id="observacion-general" rows="2" placeholder="Novedades de esta entrega"></textarea>
+            </label>
+          </div>
+        </details>
+        <div class="estado-local">
+          <span id="guardado" role="status">Borrador en este dispositivo</span>
+          <span id="conexion"></span>
+        </div>
+      </div>
+
+      <section class="piezas" id="piezas" aria-label="Recepción y asignación de las piezas">
+        <div role="tablist" aria-label="Vista de trabajo" class="pestanas">
+          <button type="button" role="tab" id="tab-inventario" aria-controls="panel-inventario" aria-selected="true">Inventario</button>
+          <button type="button" role="tab" id="tab-asignaciones" aria-controls="panel-asignaciones" aria-selected="false" tabindex="-1">Asignaciones por intérprete</button>
+        </div>
+        <div role="tabpanel" id="panel-inventario" aria-labelledby="tab-inventario">
+          <div class="titulo-fichas">
+            <h2 id="titulo-piezas">Piezas</h2>
+            <span id="resultados" role="status"></span>
+          </div>
+          <div class="controles">
+            <label class="busqueda" for="buscar">Buscar pieza
+              <input type="search" id="buscar" placeholder="Nombre o código" autocomplete="off">
+            </label>
+            <label for="filtro-estado">Estado
+              <select id="filtro-estado">
+                <option value="">Todos</option>
+                <option value="sin_revisar">Sin revisar</option>
+                <option value="recibido">Recibida</option>
+                <option value="con_detalles">Recibida con pendientes</option>
+                <option value="parcial">Entrega parcial</option>
+                <option value="no_entregado">No entregada</option>
+              </select>
+            </label>
+          </div>
+          <div id="fichas"></div>
+        </div>
+        <div role="tabpanel" id="panel-asignaciones" aria-labelledby="tab-asignaciones" hidden>
+          <div class="titulo-asignaciones">
+            <h2>Intérpretes</h2>
+            <button type="button" class="principal" id="agregar-asignacion">Asignar pieza</button>
+          </div>
+          <div class="controles">
+            <label for="buscar-interprete">Buscar intérprete
+              <input type="search" id="buscar-interprete" autocomplete="off" placeholder="Nombre del intérprete">
+            </label>
+            <label for="grupo-interprete">Grupo
+              <select id="grupo-interprete">
+                <option value="">Todos los grupos</option>
+                <option>Actores y actrices</option>
+                <option>Bailarines</option>
+                <option>Acróbatas</option>
+                <option>Coristas</option>
+                <option>Manipuladores de objetos</option>
+              </select>
+            </label>
+          </div>
+          <div id="editor-asignacion" class="editor-asignacion" hidden></div>
+          <div id="asignacion-lista"></div>
+        </div>
+        <datalist id="interpretes"></datalist>
+      </section>
+
+      <section class="documentos panel" id="documentos" aria-labelledby="titulo-documentos">
+        <h2 id="titulo-documentos">Acta y archivos</h2>
+        <div class="opciones-exportar">
+          <button type="button" class="principal" id="acta">Imprimir acta / PDF</button>
+          <button type="button" class="secundario" id="excel">Descargar Excel</button>
+        </div>
+        <details class="archivo-opciones">
+          <summary class="titular-desplegable"><span>Actas y copias de respaldo</span></summary>
+          <div class="archivo-cuerpo">
+            <label for="actas-guardadas">Actas en este dispositivo
+              <select id="actas-guardadas"></select>
+            </label>
+            <button type="button" id="nueva-acta">Nueva acta</button>
+            <p>Descarga una copia para continuar en otro dispositivo.</p>
+            <div class="acciones-respaldo">
+              <button type="button" id="respaldo">Descargar copia</button>
+              <label class="boton-archivo">Abrir copia<input id="restaurar" class="solo-lectores" type="file" accept=".json,application/json"></label>
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <nav class="navegacion-movil" aria-label="Ir a una sección del inventario">
+    <a href="#recepcion">Datos</a>
+    <a href="#piezas">Registro</a>
+    <a class="acceso-exportar" href="#documentos">Exportar <span aria-hidden="true">↓</span></a>
+  </nav>
+</body>
+</html>

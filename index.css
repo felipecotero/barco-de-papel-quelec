@@ -30,6 +30,10 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outli
 .progress-link strong { font-size: 14px; line-height: 1.45; }
 .progress-arrow { font-size: 20px; margin-left: 10px; }
 .progress-link:hover { background: #ffdfa7; }
+.taller-links { display:flex; align-items:stretch; gap:8px; }
+.inventory-link { color:#deefd8; border-color:#779781; background:#233933; }
+.inventory-link:hover { background:#304b40; }
+.taller-links svg { flex-shrink:0; }
 .heading {
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; align-items: center; min-height: 80px; margin-bottom: 14px; padding-block: 8px;
@@ -94,7 +98,7 @@ details p { max-width: 70ch; }
   .identity { font-size: 20px; gap: 6px; }
   .identity img { width: 35px; height: 30px; }
   .identity small { font-size: 6.5px; letter-spacing: .09em; }
-  .progress-link { min-height: 42px; gap: 8px; padding: 5px 10px; }
+  .progress-link { min-height: 44px; gap: 8px; padding: 5px 10px; }
   .progress-link svg { width: 22px; height: 22px; }
   .progress-link strong { font-size: 12px; }
   .progress-link small { font-size: 9px; }
@@ -112,6 +116,12 @@ details p { max-width: 70ch; }
   .caption small { font-size: 9px; }
   .arrow { display: none; }
   .more { grid-template-columns: 1fr; gap: 5px; }
+}
+@media (max-width: 520px) {
+  body .top { flex-wrap:wrap; gap:6px; }
+  .taller-links { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .taller-links a { justify-content:center; }
+  .objects { grid-auto-rows:clamp(72px, calc((100svh - 226px) / 5), 140px); }
 }
 @media (max-height: 540px) and (min-width: 701px) {
   .top { min-height: 46px; padding-block: 3px; }
