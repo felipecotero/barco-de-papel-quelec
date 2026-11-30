@@ -1,321 +1,321 @@
 {
-  "actualizado": "2026-11-25T02:59:39Z",
-  "consultado": "2026-11-25T02:59:39Z",
+  "actualizado": "2026-11-30T11:36:13Z",
+  "consultado": "2026-11-30T11:36:13Z",
   "partidas": {
     "H01": {
-      "color": "naranja",
-      "estado": "En proceso",
-      "avance": "Hace falta sistema de iluminacion y aplicar piel de interlon que ayude con el sistema de naufragio.",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "color": "verde claro",
+      "estado": "En prueba",
+      "avance": "Javeriana. Entrega reportada: Para ensayar - No definitiva. Falta sistema de luces \nFaltan ajustes de ensayo\nAñadir fallebas para mantener juntas las 2 partes. Asta para bandera negra; subir bandera roja 80 cm; sistema para poner y quitar bandera; soporte horizontal superior; ajustar pasador del casco; fijar agarres inferiores para que no giren.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H02": {
       "color": "amarillo",
       "estado": "En proceso",
-      "avance": "Actualizar artes y mandar a imprimir:\nYa estan los artes mario debe revisasr la de los lapices que hacía falta",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: No entregado. Falta impresión.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H03": {
       "color": "naranja",
-      "estado": "En proceso",
-      "avance": "Tantear el peso que tiene y estar muy alerta de la coraza y que realmente parezca una cauchera de palo.",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Por verificar",
+      "avance": "Javeriana. Entrega reportada: No entregado. Verificar estado con Henry.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H04": {
       "color": "rojo",
-      "estado": "En proceso",
-      "avance": "Iniciar con la construccion",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Por verificar",
+      "avance": "Javeriana. Entrega reportada: No entregado. Verificar estado con Henry.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H05": {
       "color": "rojo",
       "estado": "En proceso",
-      "avance": "",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: No entregado. Falta ensamble de estructura.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H06": {
       "color": "amarillo",
       "estado": "Pendiente",
-      "avance": "Conversacion y definicion de alquileres con los interpretes.",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: No entregado. Coordinar con los acróbatas..",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H07": {
       "color": "amarillo",
-      "estado": "Por verificar",
-      "avance": "Hace falta aplicar los adornos de buclkes a la pantalla como el diseño lo indica.\nSistema de iluminación",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "En proceso",
+      "avance": "Javeriana. Entrega reportada: No entregado. - Se debe ajustar boca del      sombrero (un poco más grande)\n-Ajuste de luces, verificar funcionamiento hacia abajo\n-Cambiar amarre de nudo por broche \n-Faltan los adornos externos.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H08": {
-      "color": "verde",
-      "estado": "Por verificar",
-      "avance": "Verificar el modo de uso del tocado u la pechera",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "color": "verde claro",
+      "estado": "En proceso",
+      "avance": "Javeriana. Entrega reportada: Tocado: Entregado\nArnés: No entregado. Faltan bolitas de los extremos del perchero.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H09": {
       "color": "verde claro",
-      "estado": "Por verificar",
-      "avance": "Verificar sobre el interpret para corroborar medidas",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "En proceso",
+      "avance": "Javeriana. Entrega reportada: No entregado. Tocado: Falta ajustar medida (debe ser más pequeña) \nCinturón: Ajustar medida y sistema de soporte para que no baile y quede más fija. \nBrazo: Ajustar correa de soporte para que no baile..",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H10": {
       "color": "naranja",
-      "estado": "En proceso",
-      "avance": "1. Finalizar el tema de la piel con inter Lon\n2. Construir estructuras que le permita poner los puntos de anclaje para el agarre con cuerdas que no dificulté la ubicación de la semilla.\n3. Sistema de iluminación del cuello y las dos alas.",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Por verificar",
+      "avance": "Javeriana. Entrega reportada: No entregado. Verificar estado con Henry \nverificar: Sistema de luces\nSoporte de colgado\nForrado.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H11": {
-      "color": "verde",
-      "estado": "Por verificar",
-      "avance": "Verificar el estado de la compra de estos insumos",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "color": "verde claro",
+      "estado": "En prueba",
+      "avance": "Javeriana. Entrega reportada: Entregado. 100 luces \nObservaciones de ensayo. Fijar soporte de agarre a cada luz; resolver carga de las 100 lamparitas; verificar carga; gestionar listado de préstamo durante ensayos.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H12": {
       "color": "verde",
-      "estado": "Por verificar",
-      "avance": "Aunque se está esperando a que llegue a la cama necesitamos tener claro si ya se tiene el proveedor de este colchón",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Entregado",
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H13": {
       "color": "verde",
-      "estado": "Pendiente",
-      "avance": "",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Entregado",
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H14": {
       "color": "verde",
       "estado": "Entregado",
-      "avance": "",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H15": {
       "color": "verde",
       "estado": "Entregado",
-      "avance": "Hay que ubicarla en la vela del barco grande y ver si es necesario darle una estructura para que permanezca abierta la bandera y visible al público",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H16": {
-      "color": "naranja",
-      "estado": "Por verificar",
-      "avance": "Verificar iluminación y en los que son de cartónplast, terminar el que hace falta de 1 m de eslora, aplicar iluminación y probar.",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "color": "verde claro",
+      "estado": "En prueba",
+      "avance": "Javeriana. Entrega reportada: Entregado. Observaciones de ensayo. Fijar soporte del bastón para ensayos y funciones; entregado muy en borrador; aumentar luminiscencia.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H17": {
       "color": "verde",
       "estado": "Entregado",
-      "avance": "",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H19": {
       "color": "verde",
       "estado": "Entregado",
-      "avance": "",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H20": {
-      "color": "verde",
-      "estado": "Entregado",
-      "avance": "Hacer pruebas de desinflado",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "color": "verde claro",
+      "estado": "En prueba",
+      "avance": "Javeriana. Entrega reportada: Entregado. Esperábamos Balones de 180 cm\nSistema de agarre del tapon del balón para hacerlo más funcional..",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H21": {
       "color": "rojo",
-      "estado": "Pendiente",
-      "avance": "Iniciar construcción",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Por verificar",
+      "avance": "Javeriana. Entrega reportada: No entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H22": {
       "color": "verde claro",
-      "estado": "En proceso",
-      "avance": "Finalización de los estándares",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "En prueba",
+      "avance": "Javeriana. Entrega reportada: Para ensayar - No definitiva. Observaciones de ensayo, está baja la luminancia, el sistema de encendido está fijada de manera no definitiva.. Canastas de cerveza para almacenarlos de pie; verificar cinco extensiones y pilas en todos.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H23": {
       "color": "verde",
-      "estado": "Entregado",
-      "avance": "Prueba con los gruñones",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Por verificar",
+      "avance": "Javeriana. Entrega reportada: No entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H24": {
       "color": "rojo",
-      "estado": "Pendiente",
-      "avance": "Revisar de acuerdo al uso de material recargable qué tan pertinente es esta estación de carga y cuáles son los requerimientos técnicos que necesita",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "En proceso",
+      "avance": "Javeriana. Entrega reportada: No entregado. considerar carga de 100 pantallas portables para mano.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H26": {
       "color": "verde claro",
       "estado": "Pendiente",
-      "avance": "Al momento de entrar a la plaza ubicación y equipamiento del taller de utillería del montaje",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega sin dato en el documento. Planear como va a organizarse y en donde el taller.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H27": {
       "color": "verde claro",
-      "estado": "Pendiente",
-      "avance": "Establecer un inventario de lo que se necesita de lo que se lleva y de su uso durante el montaje y la temporada",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Por verificar",
+      "avance": "Javeriana. Entrega sin dato en el documento. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H29": {
-      "color": "amarillo",
-      "estado": "En proceso",
-      "avance": "Fijar el centro de la antena",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "color": "verde claro",
+      "estado": "En prueba",
+      "avance": "Javeriana. Entrega reportada: Entregado. Revisa la textura para dar mayor calidad, acabados de finalización..",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H30": {
       "color": "verde",
-      "estado": "Entregado",
-      "avance": "Probar con intérprete",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "En proceso",
+      "avance": "Javeriana. Entrega reportada: No entregado. Falta fijar el loro en el arnés.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H31": {
       "color": "verde claro",
-      "estado": "Entregado",
-      "avance": "Finalizar los barcos que van a estar hechos previamente y ubicar en el taller de utilería los papeles para los que hagan falta durante la temporada",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "En proceso",
+      "avance": "Javeriana. Entrega reportada: No entregado. 25 barcos plegados \n25 hojas sin plegar.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H32": {
-      "color": "amarillo",
-      "estado": "En proceso",
-      "avance": "Intervencion a lo que Carolina ya compro que las haga parecer de tela",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "color": "verde",
+      "estado": "Entregado",
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H33": {
-      "color": "verde",
+      "color": "verde claro",
       "estado": "En prueba",
-      "avance": "Listos, prueba con actores. Verificar que la vicera se pueda mover para amplificacion con microfonos",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: Entregado. Ajuste con espuma para que no bailen en la cabeza de los interpretes.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H34": {
       "color": "verde claro",
-      "estado": "Pendiente",
-      "avance": "Iniciar con la construcción\nTener en cuenta que el centro luminoso debe ser circular como un orbe de luz o como el referente una Ochoa donde el capuchón está en su sol estructura y la Pepa de Ochoa es la fuente de luz.",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Por verificar",
+      "avance": "Javeriana. Entrega reportada: No entregado. Verificar estado con Henry.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H35": {
       "color": "verde",
       "estado": "Entregado",
-      "avance": "",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H36": {
       "color": "verde",
       "estado": "Entregado",
-      "avance": "",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H37": {
       "color": "verde",
-      "estado": "En prueba",
-      "avance": "Revisar que quepa en la maleta del viajero",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Entregado",
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H38": {
-      "color": "verde claro",
-      "estado": "En prueba",
-      "avance": "Finalizar y revisar que quepa en la maleta del viajero",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "color": "verde",
+      "estado": "Entregado",
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H39": {
       "color": "verde",
-      "estado": "En prueba",
-      "avance": "Probar con el intérprete",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Entregado",
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H40": {
       "color": "verde",
-      "estado": "En prueba",
-      "avance": "Probar con el intérprete",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Entregado",
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H41": {
       "color": "verde",
-      "estado": "En prueba",
-      "avance": "Probar con los intérpretes",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "Entregado",
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H42": {
       "color": "verde",
       "estado": "Entregado",
-      "avance": "Hacer prueba de inflador",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H43": {
-      "color": "amarillo",
-      "estado": "En proceso",
-      "avance": "Hacer acabados\nPintura y lacado",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
-    },
-    "H44": {
       "color": "verde",
       "estado": "Entregado",
-      "avance": "Probar con intérprete",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
+    },
+    "H44": {
+      "color": "verde claro",
+      "estado": "En proceso",
+      "avance": "Javeriana. Entrega reportada: Entregada: 1 \nNo entregada: 1. Ajustar ancho del mango de una de las espadas.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H45": {
       "color": "verde claro",
-      "estado": "Entregado",
-      "avance": "Finalizar el Bosé en la punta opuesta la del ojo para generar mayor visibilidad del catalejo",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "estado": "En prueba",
+      "avance": "Javeriana. Entrega reportada: Entregado. Modo de cargar.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H46": {
       "color": "verde",
       "estado": "Entregado",
-      "avance": "Probar con intérprete",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H47": {
       "color": "verde",
       "estado": "Entregado",
-      "avance": "",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "avance": "Javeriana. Entrega reportada: Entregado. Sin ajustes consignados en esta fila.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     },
     "H48": {
-      "color": "amarillo",
-      "estado": "En proceso",
-      "avance": "Verificar segunda diadema para fijar los audífonos a la cabeza del intérprete",
-      "ultimaRevision": "2026-11-20",
-      "proximaRevision": "2026-11-24"
+      "color": "verde claro",
+      "estado": "En prueba",
+      "avance": "Javeriana. Entrega reportada: Entregado. Ajustar de manera definitiva la diadema que se fija a la cabeza.",
+      "ultimaRevision": "2026-11-30",
+      "proximaRevision": ""
     }
   }
 }
