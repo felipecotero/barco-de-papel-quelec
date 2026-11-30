@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../shared/brand.css">
   <link rel="stylesheet" href="./estilos.css">
   <script defer src="./catalogo.js"></script>
+  <script defer src="./corte-javeriana.js"></script>
   <script defer src="./archivo.js"></script>
   <script defer src="./exportar.js"></script>
   <script defer src="./asignaciones.js"></script>
@@ -35,6 +36,13 @@
       </div>
     </div>
     <noscript><p class="nota">Activa JavaScript para diligenciar el inventario.</p></noscript>
+    <section class="panel corte" aria-labelledby="titulo-corte">
+      <div class="corte-titulo"><h2 id="titulo-corte">Corte de Javeriana</h2><time datetime="2026-11-30">30 de noviembre de 2026</time></div>
+      <p>Taller de Henry Alarcón</p>
+      <ul id="corte-conteos" aria-label="Partidas por estado de entrega"></ul>
+      <p id="corte-pendientes"></p>
+      <button type="button" id="abrir-javeriana" hidden>Abrir inventario de Javeriana</button>
+    </section>
     <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
     <div class="tablero">
       <div class="panel-datos" id="recepcion">
@@ -83,6 +91,14 @@
             <label for="filtro-estado">Filtrar por estado
               <select id="filtro-estado">
                 <option value="">Todos</option>
+                <optgroup label="Corte de Javeriana" id="filtros-javeriana">
+                  <option value="doc_entregada">Entregadas en Javeriana</option>
+                  <option value="doc_con_pendientes">Entregadas con ajustes pendientes</option>
+                  <option value="doc_no_entregada">No entregadas</option>
+                  <option value="doc_ensayo">Solo para ensayo</option>
+                  <option value="doc_parcial">Parciales</option>
+                  <option value="doc_sin_dato">Sin dato de entrega</option>
+                </optgroup>
                 <optgroup label="Etiqueta del objeto">
                   <option value="no_existe">No existe</option>
                   <option value="empezando">Empezando</option>
@@ -101,7 +117,7 @@
               </select>
             </label>
           </div>
-          <p class="pista">Las etiquetas iniciales se basan en el seguimiento revisado el 28 de noviembre. Puedes ajustarlas al revisar cada objeto.</p>
+          <p class="pista" id="pista-inventario"></p>
         <div id="fichas"></div>
         </div>
         <div role="tabpanel" id="panel-asignaciones" aria-labelledby="tab-asignaciones" hidden>

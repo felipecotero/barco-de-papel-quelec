@@ -47,8 +47,14 @@
       .replace(/[&<>"']/g, signo => sustituciones[signo]);
   }
 
+  function corteDocumental(a) {
+    return a.origen === 'javeriana-2026-11-30' ? window.CORTE_JAVERIANA : null;
+  }
+
   function nombreDocumento(a) {
-    return ['Quelec-Acta', a.fecha, a.folio, 'r' + a.revision].join('-').replace(/[^A-Za-z0-9._-]/g, '_');
+    const corte = corteDocumental(a);
+    const fecha = a.fecha || (corte && 'corte-' + corte.fechaCorte);
+    return ['Quelec-Acta', fecha, a.folio, 'r' + a.revision].join('-').replace(/[^A-Za-z0-9._-]/g, '_');
   }
 
   // Se conserva el formato ZIP del exportador de objetos del taller. En libros
@@ -161,10 +167,12 @@
   }
 
   function libro(a) {
+    const corte = corteDocumental(a);
     const totales = contar(a.partidas);
     const resumen = [
       ['Acta de inventario de entregas', 'Quelec y la semilla del futuro'],
       ['Folio', a.folio], ['Revisión del acta', a.revision], ['Fecha de recepción', fechaExcel(a.fecha)],
+      ...(corte ? [['Fecha del corte documental · Javeriana', fechaExcel(corte.fechaCorte)]] : []),
       ['Generada el (Bogotá)', fechaExcel(a.generado, true)], ['Diligenció', a.diligencia],
       ['Entrega', a.entrega], ['Lugar de recepción', a.lugar], ['Observaciones generales', a.observaciones],
       ['Total de partidas', a.partidas.length],
@@ -172,12 +180,13 @@
     ];
     const inventario = [['Código', 'Elemento', 'Grupo', 'Cantidad prevista', 'Resultado de recepción',
       'Cantidad recibida', 'Lugar de llegada', 'Asignaciones', 'Observaciones', 'Revisó', 'Registrado el (Bogotá)',
-      'Etapa del objeto', 'Asignación (unidades)']];
+      'Etapa del objeto', 'Asignación (unidades)', ...(corte ? ['Entrega según el corte de Javeriana'] : [])]];
     const personas = [];
     for (const p of a.partidas) {
-      inventario.push([p.id, p.elemento, p.grupo, p.cantidad, estados[p.estado], p.recibida, p.lugar,
+      const cantidad = corte && (p.recibida === '' || p.recibida == null) ? 'Por confirmar' : p.recibida;
+      inventario.push([p.id, p.elemento, p.grupo, p.cantidad, estados[p.estado], cantidad, p.lugar,
         p.asignaciones.map(describirAsignacion).join('\n'), p.observaciones, p.revisadoPor, fechaExcel(p.registrado, true),
-        etiquetaEtapa(p.etapa), etiquetaAsignacion(p)]);
+        etiquetaEtapa(p.etapa), etiquetaAsignacion(p), ...(corte ? [p.entregaDocumental || 'Sin dato en el corte'] : [])]);
       for (const asig of p.asignaciones) {
         personas.push([asig.grupo, asig.interprete, p.id, p.elemento, asig.cantidad, asig.pieza,
           fechaExcel(a.fecha), p.lugar, estados[p.estado]]);
@@ -192,7 +201,7 @@
       'Referencia de la pieza', 'Fecha de recepción', 'Lugar de llegada', 'Resultado de recepción'], ...personas];
     const hojas = [
       ['Resumen', hojaExcel(resumen, [38, 90], false)],
-      ['Inventario', hojaExcel(inventario, [12, 43, 23, 28, 25, 17, 32, 44, 68, 25, 26, 22, 24], true)],
+      ['Inventario', hojaExcel(inventario, [12, 43, 23, 28, 25, 17, 32, 44, 68, 25, 26, 22, 24, ...(corte ? [37] : [])], true)],
       ['Asignaciones', hojaExcel(asignaciones, [29, 34, 12, 43, 22, 40, 22, 34, 26], true)]
     ];
     const tipos = hojas.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('');
@@ -262,10 +271,12 @@
     return '<span' + estilo + '>' + escapar(e.texto) + '</span>';
   }
   function textoActa(a) {
+    const corte = corteDocumental(a);
     const totales = contar(a.partidas);
     const ficha = [
-      ['Fecha de recepción', fechaLarga.format(new Date(a.fecha + 'T12:00:00Z'))],
-      ['Diligenció', a.diligencia], ['Entrega', a.entrega || 'Sin registrar'],
+      ['Fecha de recepción', a.fecha ? fechaLarga.format(new Date(a.fecha + 'T12:00:00Z')) : 'Sin registrar'],
+      ...(corte ? [['Fecha del corte documental · Javeriana', fechaLarga.format(new Date(corte.fechaCorte + 'T12:00:00Z'))]] : []),
+      ['Diligenció', a.diligencia || (corte ? 'Sin registrar' : '')], ['Entrega', a.entrega || 'Sin registrar'],
       ['Lugar de recepción', a.lugar || 'Sin registrar'], ['Folio y revisión', a.folio + ' · ' + a.revision],
       ['Generada el (Bogotá)', fechaHora.format(new Date(a.generado))]
     ].map(([n, v]) => `<div><dt>${escapar(n)}</dt><dd>${escapar(v)}</dd></div>`).join('');
@@ -274,7 +285,9 @@
       const destino = p.lugar ? '<span>Lugar · ' + escapar(p.lugar) + '</span>' : '';
       const responsables = p.asignaciones.map(s => '<span>' + escapar(describirAsignacion(s)) + '</span>').join('');
       const revision = [p.revisadoPor, p.registrado && fechaHora.format(new Date(p.registrado))].filter(Boolean).join(' · ');
-      return `<tr><td><small>${escapar(p.id)} · ${escapar(p.grupo)}</small><span><strong>${escapar(p.elemento)}</strong></span>${marcaHTML(etiquetaEtapa(p.etapa))}</td><td><strong>${estados[p.estado]}</strong><span>Prevista · ${escapar(p.cantidad)}</span><span>Recibida · ${p.recibida === '' ? 'Sin registrar' : escapar(p.recibida)}</span></td><td>${destino}${marcaHTML(etiquetaAsignacion(p))}${responsables}</td><td>${p.observaciones ? escapar(p.observaciones) : '—'}${revision ? '<span><small>' + escapar(revision) + '</small></span>' : ''}</td></tr>`;
+      const entregaDocumental = corte ? '<span>Corte de Javeriana · ' + escapar(p.entregaDocumental || 'Sin dato en el corte') + '</span>' : '';
+      const recibida = p.recibida === '' || p.recibida == null ? (corte ? 'Por confirmar' : 'Sin registrar') : escapar(p.recibida);
+      return `<tr><td><small>${escapar(p.id)} · ${escapar(p.grupo)}</small><span><strong>${escapar(p.elemento)}</strong></span>${marcaHTML(etiquetaEtapa(p.etapa))}</td><td><strong>${estados[p.estado]}</strong>${entregaDocumental}<span>Prevista · ${escapar(p.cantidad)}</span><span>Recibida · ${recibida}</span></td><td>${destino}${marcaHTML(etiquetaAsignacion(p))}${responsables}</td><td>${p.observaciones ? escapar(p.observaciones) : '—'}${revision ? '<span><small>' + escapar(revision) + '</small></span>' : ''}</td></tr>`;
     }).join('');
     return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapar(nombreDocumento(a))}</title><style>${cssActa}</style></head><body><button type="button" id="imprimir">Imprimir o guardar en PDF</button><header><p>QUELEC Y LA SEMILLA DEL FUTURO · TALLER DE OBJETOS</p><h1>Acta de inventario de entregas</h1></header><dl>${ficha}</dl>${a.observaciones ? '<h2>Observaciones generales</h2><p class="nota">' + escapar(a.observaciones) + '</p>' : ''}<h2>Recepción de ${a.partidas.length} partidas</h2><div class="sumas">${totalesHTML}</div><table><thead><tr><th>Elemento</th><th>Recepción y cantidad</th><th>Lugar e intérpretes responsables</th><th>Observaciones y registro</th></tr></thead><tbody>${cuerpo}</tbody></table><div class="firmas"><div>Firma de quien entrega<br>${escapar(a.entrega)}</div><div>Firma de quien diligencia<br>${escapar(a.diligencia)}</div></div></body></html>`;
   }

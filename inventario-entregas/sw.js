@@ -2,10 +2,10 @@
 
 const alcance = self.registration.scope;
 const prefijo = 'quelec-inventario-entregas-' + new URL(alcance).pathname + '-';
-const cacheActual = prefijo + 'I54';
+const cacheActual = prefijo + 'I55-javeriana';
 const direccion = ruta => new URL(ruta, alcance).href;
 const recursos = [
-  'index.html', 'estilos.css', 'catalogo.js', 'archivo.js', 'asignaciones.js', 'exportar.js', 'inventario.js', 'offline.js',
+  'index.html', 'estilos.css', 'catalogo.js', 'corte-javeriana.js', 'archivo.js', 'asignaciones.js', 'exportar.js', 'inventario.js', 'offline.js',
   '../shared/brand.css', '../assets/logo-grulla.svg', '../assets/fonts/Montserrat-Regular.woff2',
   '../assets/fonts/Montserrat-SemiBold.woff2', '../assets/fonts/Montserrat-Bold.woff2'
 ].map(direccion);

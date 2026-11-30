@@ -3,6 +3,17 @@
   const $ = id => document.getElementById(id);
   const catalogo = window.CATALOGO_ENTREGAS;
   const archivo = window.ArchivoQuelec;
+  const corte = window.CORTE_JAVERIANA;
+  const esJaveriana = () => actual.origen === 'javeriana-2026-11-30';
+  const entregasCorte = {
+    entregada: ['Entregada', 'entregadas'], no_entregada: ['No entregada', 'no entregadas'],
+    ensayo: ['Solo para ensayo', 'solo para ensayo'], parcial: ['Entrega parcial', 'parciales'],
+    sin_dato: ['Sin dato de entrega', 'sin dato de entrega']
+  };
+  function etiquetaCorte(id) {
+    const dato = corte.partidas[id];
+    return dato.conPendientes ? 'Entregada con ajustes pendientes' : entregasCorte[dato.entrega][0];
+  }
   const estados = {
     sin_revisar: 'Sin revisar', recibido: 'Recibida', con_detalles: 'Recibida con pendientes',
     parcial: 'Entrega parcial', no_entregado: 'No entregada'
@@ -12,6 +23,7 @@
   function referenciaEtapa(p, estado) {
     if (estado === 'recibido') return 'lista';
     if (estado === 'con_detalles') return 'casi_lista';
+    if (esJaveriana()) return '';
     const inicial = p.etapaInicial || '';
     return fisica(estado) && inicial === 'no_existe' ? '' : inicial;
   }
@@ -48,16 +60,16 @@
     for (const [clave,id] of Object.entries(campos)) siguiente[clave] = $(id).value.trim();
     const cambio = Object.keys(campos).some(k => siguiente[k] !== actual[k]);
     if (cambio && !guardar(siguiente)) return false;
-    $('datos-resumen').textContent = [fechaVisible(actual.fecha), actual.lugar, actual.diligencia || 'Falta quién diligencia'].filter(Boolean).join(' · ');
+    $('datos-resumen').textContent = [actual.fecha ? fechaVisible(actual.fecha) : 'Fecha de entrega por confirmar', actual.lugar, actual.diligencia].filter(Boolean).join(' · ');
     if (cambio) listarActas();
     return true;
   }
   function datosCompletos() {
     if (!guardarCabecera()) return false;
-    for (const id of ['diligencia','fecha','lugar']) {
+    for (const id of (esJaveriana() ? ['diligencia','lugar'] : ['diligencia','fecha','lugar'])) {
       if (!$(id).value.trim() || !$(id).checkValidity()) {
         $('datos-acta').open = true; $(id).focus(); $(id).reportValidity();
-        avisar('Completa quién diligencia, la fecha y el lugar de llegada.'); return false;
+        avisar(esJaveriana() ? 'Indica quién diligencia y el lugar de llegada.' : 'Completa quién diligencia, la fecha y el lugar de llegada.'); return false;
       }
     }
     return true;
@@ -94,6 +106,11 @@
     const cuerpo = nodo('div',undefined,'ficha-cuerpo');
     const esperada = Number.parseInt(p.cantidad,10);
     cuerpo.append(nodo('p', 'Cantidad prevista · ' + p.cantidad, 'pista'));
+    if (esJaveriana()) {
+      const fuente = corte.partidas[p.id];
+      const conteo = fuente.recibida === null ? 'cantidad por confirmar' : 'cantidad reportada: '+fuente.recibida;
+      cuerpo.append(nodo('p', 'Corte de Javeriana · '+etiquetaCorte(p.id)+' · '+conteo+'. '+fuente.observaciones, 'pista'));
+    }
     const form = nodo('form',undefined,'campos'); form.noValidate = true;
     const estado = campo(form, p.id+'-estado', 'Estado de la entrega','select');
     for (const [v,t] of Object.entries(estados)) estado.add(new Option(t,v));
@@ -135,7 +152,7 @@
     estado.addEventListener('change', () => {
       if (estado.value === 'no_entregado') cantidad.value='0';
       else if (estado.value === 'sin_revisar') cantidad.value='';
-      else if ((!cantidad.value || cantidad.value==='0') && estado.value !== 'parcial' && esperada === 1) cantidad.value='1';
+      else if (!esJaveriana() && (!cantidad.value || cantidad.value==='0') && estado.value !== 'parcial' && esperada === 1) cantidad.value='1';
       else if (cantidad.value==='0') cantidad.value='';
       disponibilidad(); editar();
     });
@@ -144,6 +161,9 @@
     descartar.addEventListener('click', () => { pendientes.delete(p.id); guardarBorradores(); actualizarTarjeta(p,true); });
     form.addEventListener('submit', e => { e.preventDefault(); const soloEtapa=enviar.textContent==='Guardar etiqueta'; if (registrar(p,captura(),card)) { avisar((soloEtapa?'Etiqueta guardada · ':'Recepción guardada · ')+p.elemento); actualizarTarjeta(p,true); filtrar(); } });
     asignar.addEventListener('click', () => {
+      if (fisica(estado.value) && !Number(cantidad.value)) {
+        cantidad.focus(); mensaje.textContent='Confirma y guarda cuántas unidades llegaron antes de asignarlas.'; return;
+      }
       if ((pendientes.has(p.id) || !fisica(anterior.estado)) && !registrar(p,captura(),card)) return;
       actualizarTarjeta(p,true); asignaciones.abrir(p.id);
     });
@@ -172,12 +192,15 @@
   function actualizarTarjeta(p,recrear=false) {
     const card=tarjetas.get(p.id), a=fila(p.id);
     card.dataset.estado=a.estado;
-    card.querySelector('.estado-breve').textContent='Recepción · '+estados[a.estado];
+    const mostrarCorte=esJaveriana();
+    card.querySelector('.estado-breve').textContent=mostrarCorte
+      ? 'Javeriana · '+etiquetaCorte(p.id)+(a.registrado ? ' · Registro local: '+estados[a.estado] : '')
+      : 'Recepción · '+estados[a.estado];
     const grupo=card.querySelector('.etiquetas-pieza');
     const clave=etapaVisible(p,a);
     const etapa=nodo('span',etapas[clave]||'Por confirmar','etiqueta-etapa');
     etapa.dataset.etapa=clave||'sin_confirmar';
-    etapa.title=a.etapa?'Etapa registrada en esta acta':(fisica(a.estado)?'Referencia según la recepción y el seguimiento':'Referencia inicial de la matriz de Progreso');
+    etapa.title=a.etapa?'Etapa registrada en esta acta':(mostrarCorte?'Referencia según el estado de recepción':(fisica(a.estado)?'Referencia según la recepción y el seguimiento':'Referencia inicial de la matriz de Progreso'));
     grupo.replaceChildren(etapa);
     const asignadas=a.asignaciones.reduce((n,v)=>n+v.cantidad,0);
     if (asignadas) {
@@ -201,7 +224,9 @@
     let n=0;
     for (const p of catalogo) {
       const reg=fila(p.id);
-      const coincide=!filtro || reg.estado===filtro || (etapaVisible(p,reg)||'sin_confirmar')===filtro || (filtro==='asignada' && reg.asignaciones.length>0);
+      const dato=corte.partidas[p.id];
+      const coincide=!filtro || reg.estado===filtro || (etapaVisible(p,reg)||'sin_confirmar')===filtro || (filtro==='asignada' && reg.asignaciones.length>0)
+        || (esJaveriana() && (filtro==='doc_'+dato.entrega || (filtro==='doc_con_pendientes' && dato.conPendientes)));
       const ver=coincide&&normalizar(p.id+' '+p.elemento).includes(term);
       tarjetas.get(p.id).hidden=!ver; if (ver) n++;
     }
@@ -210,7 +235,7 @@
   function progreso() {
     const n=catalogo.filter(p=>fila(p.id).estado!=='sin_revisar').length;
     $('progreso').max=catalogo.length; $('progreso').value=n;
-    $('progreso-texto').textContent=n+' de '+catalogo.length+' partidas revisadas';
+    $('progreso-texto').textContent=n+' de '+catalogo.length+(esJaveriana() ? ' partidas con estado de recepción' : ' partidas revisadas');
   }
   function cambiarPestana(valor) {
     for (const clave of ['inventario','asignaciones']) {
@@ -221,13 +246,20 @@
   }
   function listarActas() {
     const sel=$('actas-guardadas'); sel.replaceChildren();
-    for (const a of archivo.listar()) sel.add(new Option([fechaVisible(a.fecha),a.diligencia||'Por diligenciar',a.folio].join(' · '),a.folio));
+    for (const a of archivo.listar()) sel.add(new Option([a.origen==='javeriana-2026-11-30'?'Corte de Javeriana':fechaVisible(a.fecha),a.diligencia||'Por diligenciar',a.folio].join(' · '),a.folio));
     sel.value=actual.folio;
   }
   function cargar(acta) {
     actual=acta; leerBorradores();
     for (const [k,id] of Object.entries(campos)) $(id).value=actual[k];
-    $('datos-acta').open=!actual.diligencia && window.matchMedia('(min-width: 850px)').matches; $('buscar').value=''; $('filtro-estado').value='';
+    const documental=esJaveriana();
+    $('fecha').required=!documental;
+    $('abrir-javeriana').hidden=documental;
+    $('filtros-javeriana').hidden=!documental; $('filtros-javeriana').disabled=!documental;
+    $('pista-inventario').textContent=documental
+      ? 'Abre una pieza para consultar los ajustes o registrar una nueva recepción. Confirma las unidades antes de asignarlas.'
+      : 'Las etiquetas iniciales se basan en el seguimiento del 28 de noviembre. Puedes ajustarlas al revisar cada objeto.';
+    $('datos-acta').open=!documental && !actual.diligencia && window.matchMedia('(min-width: 850px)').matches; $('buscar').value=''; $('filtro-estado').value='';
     guardarCabecera(); listarActas(); fichasIniciales(); asignaciones?.cerrar(); asignaciones?.render();
     $('guardado').textContent=archivo.persistente ? 'Guardado en este dispositivo' : 'Solo en esta sesión. Descarga una copia antes de salir.';
   }
@@ -242,11 +274,18 @@
     return true;
   }
   function exportar(modo) {
-    if (!datosCompletos() || !edicionesCerradas()) return;
-    const vista={...actual,generado:new Date().toISOString(),partidas:catalogo.map(p=>({...p,...fila(p.id),etapa:etapaVisible(p,fila(p.id))}))};
+    if (!(esJaveriana() ? guardarCabecera() : datosCompletos()) || !edicionesCerradas()) return;
+    const vista={...actual,generado:new Date().toISOString(),partidas:catalogo.map(p=>({...p,...fila(p.id),etapa:etapaVisible(p,fila(p.id)),entregaDocumental:esJaveriana()?etiquetaCorte(p.id):''}))};
     try { window.InventarioExportar[modo](vista); } catch (e) { avisar(e.message); }
   }
   try { actual=archivo.abrir(); } catch(e) { avisar('No se pudo abrir el inventario. '+e.message); return; }
+  const partidasCorte=Object.values(corte.partidas);
+  for (const [clave,etiquetas] of Object.entries(entregasCorte)) {
+    const contador=nodo('li');
+    contador.append(nodo('strong',String(partidasCorte.filter(p=>p.entrega===clave).length)), ' '+etiquetas[1]);
+    $('corte-conteos').append(contador);
+  }
+  $('corte-pendientes').textContent='De las entregadas, '+partidasCorte.filter(p=>p.conPendientes).length+' tienen ajustes pendientes.';
   asignaciones=window.InventarioAsignaciones.iniciar({catalogo,obtener:()=>actual,avisar,cambiarPestana,
     guardar(id,lista) {
       if (!datosCompletos()) return false;
@@ -268,6 +307,7 @@
   window.addEventListener('pagehide',guardarCabecera);
   $('buscar').addEventListener('input',filtrar); $('filtro-estado').addEventListener('change',filtrar);
   $('excel').addEventListener('click',()=>exportar('excel')); $('acta').addEventListener('click',()=>exportar('imprimir'));
+  $('abrir-javeriana').addEventListener('click',()=>{ if (!guardarCabecera() || !edicionesCerradas()) return; try { cargar(archivo.abrirJaveriana()); cambiarPestana('inventario'); avisar('Inventario de Javeriana abierto.'); } catch(err){avisar(err.message);} });
   $('respaldo').addEventListener('click',()=>{ if (guardarCabecera() && edicionesCerradas()) { try { archivo.descargar(actual); avisar('Copia descargada con los registros guardados.'); } catch (error) { avisar(error.message); } } });
   $('nueva-acta').addEventListener('click',()=>{ if (!guardarCabecera()) return; try { cargar(archivo.crear()); cambiarPestana('inventario'); $('datos-acta').open=true; $('diligencia').focus(); avisar('Acta nueva. Las anteriores siguen en Actas en este dispositivo.'); } catch(e){avisar(e.message);} });
   $('actas-guardadas').addEventListener('change',e=>{ const folio=e.target.value;if(!guardarCabecera())return; try { cargar(archivo.seleccionar(folio)); avisar('Acta abierta.'); } catch(err){avisar(err.message);} });
