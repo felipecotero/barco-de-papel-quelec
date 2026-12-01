@@ -2,11 +2,13 @@
  * The graphic on each side is the same upright image. The rear has its own
  * outward winding and reversed U coordinates; it is not a mirrored backface.
  */
+const printDownloads = 'https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/';
+
 export const DEFAULT_DESIGNS = Object.freeze([
-  { id: 'osito', code: 'C2-01', name: 'Osito de peluche', orientation: 'portrait', artUrl: 'assets/01-osito-PA202.jpg', paperColor: '#ffffff', profile: 0 },
-  { id: 'lapices', code: 'C2-02', name: 'Lápices rotos', orientation: 'portrait', artUrl: 'assets/02-lapices-PA204.png', jpgUrl: 'assets/02-lapices-PA204.jpg', paperColor: '#1a184e', profile: 1 },
-  { id: 'balon', code: 'C2-03', name: 'Balón de fútbol', orientation: 'portrait', artUrl: 'assets/03-balon-PA203.png', jpgUrl: 'assets/03-balon-PA203.jpg', paperColor: '#ffffff', profile: 2 },
-  { id: 'sonrisa', code: 'C2-05', name: 'Sonrisa', orientation: 'landscape', artUrl: 'assets/05-sonrisa-PA202.jpg', paperColor: '#ffffff', profile: 4 },
+  { id: 'osito', code: 'C2-01', name: 'Osito de peluche', orientation: 'portrait', artUrl: 'assets/01-osito-PA202.jpg', jpgUrl: printDownloads + '01-osito-300ppp.jpg', paperColor: '#ffffff', profile: 0 },
+  { id: 'lapices', code: 'C2-02', name: 'Lápices rotos', orientation: 'portrait', artUrl: 'assets/02-lapices-PA204.png', jpgUrl: printDownloads + '02-lapices-300ppp.jpg', paperColor: '#1a184e', profile: 1 },
+  { id: 'balon', code: 'C2-03', name: 'Balón de fútbol', orientation: 'portrait', artUrl: 'assets/03-balon-PA203.png', jpgUrl: printDownloads + '03-balon-300ppp.jpg', paperColor: '#ffffff', profile: 2 },
+  { id: 'sonrisa', code: 'C2-05', name: 'Sonrisa', orientation: 'landscape', artUrl: 'assets/05-sonrisa-PA202.jpg', jpgUrl: printDownloads + '05-sonrisa-300ppp.jpg', paperColor: '#ffffff', profile: 4 },
 ]);
 
 // Five shallow, asymmetric offcuts. Coordinates run around each boundary;

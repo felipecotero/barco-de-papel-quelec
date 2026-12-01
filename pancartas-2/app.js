@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
-import { buildPlacards, DEFAULT_DESIGNS, sheetSize, placeArtwork } from './model.js?v=PA2-04';
+import { buildPlacards, DEFAULT_DESIGNS, sheetSize, placeArtwork } from './model.js?v=PA2-04-HD';
 
 const $ = selector => document.querySelector(selector);
 const V = a => new THREE.Vector3(...a);
@@ -181,8 +181,8 @@ function update() {
   const board = boards[selected], design = designs[selected];
   $('#piece-code').textContent = (board.code || design.code || board.id) + ' · DOS CARAS';
   $('#piece-title').textContent = board.name;
-  $('#selected-jpg').href = design.jpgUrl || design.artUrl;
-  $('#selected-jpg').textContent = '↓ Descargar «' + board.name + '» en JPG';
+  $('#selected-jpg').href = design.jpgUrl;
+  $('#selected-jpg').textContent = '↓ Descargar «' + board.name + '» en JPG · 300 ppp';
   $('#piece-size').textContent = Math.round(board.width * 100) + ' × ' + Math.round(board.height * 100) + ' cm · ' + (board.orientation === 'landscape' ? 'horizontal' : 'vertical');
   $('#piece-note').textContent = board.description || 'Contorno orgánico y dibujo completo, sin estirar ni recortar la ilustración.';
   $('#orientation').value = board.orientation;
@@ -287,7 +287,7 @@ function bind() {
   };
   $('#share').onclick = async () => {
     const u = new URL(location.href);
-    u.searchParams.set('rev', 'PA2-04');
+    u.searchParams.set('rev', 'PA2-04-HD');
     u.searchParams.delete('ilustracion');
     u.hash = 'vista=' + encodeURIComponent(JSON.stringify({ v: 3, selectedId: designs[selected].id, mode, face, stage, explode, artFocused, labels: labelsOn, dimensions: dimensions.getState().visible, orientations: Object.fromEntries(designs.map(d => [d.id, d.orientation])), camera: camera.position.toArray(), target: controls.target.toArray() }));
     try { await navigator.clipboard.writeText(u.href); notify('Enlace de esta vista copiado.'); }

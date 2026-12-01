@@ -12,11 +12,13 @@
         1484
       ],
       "paperColor": "#FFFFFF",
-      "printPDF": "downloads/01-osito-pliego.pdf",
+      "printPDF": "https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/Quelec-01-Osito-pliego-300ppp.pdf",
       "sheetCm": [
         70,
         100
-      ]
+      ],
+      "printJPG": "https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/01-osito-300ppp.jpg",
+      "printPPI": 300
     },
     {
       "file": "02-lapices-PA204.jpg",
@@ -28,13 +30,15 @@
         1499
       ],
       "paperColor": "#1A184E",
-      "printPDF": "downloads/02-lapices-pliego.pdf?v=PA2-04",
+      "printPDF": "https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/Quelec-02-Lapices-rotos-pliego-300ppp.pdf",
       "sheetCm": [
         70,
         100
       ],
       "texture": "02-lapices-PA204.png",
-      "textureSHA256": "9174d3d9dcf562f99f0677b7f4be2e462f5e915618953e7cd809aebbc512668a"
+      "textureSHA256": "9174d3d9dcf562f99f0677b7f4be2e462f5e915618953e7cd809aebbc512668a",
+      "printJPG": "https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/02-lapices-300ppp.jpg",
+      "printPPI": 300
     },
     {
       "file": "03-balon-PA203.jpg",
@@ -46,14 +50,16 @@
         1484
       ],
       "paperColor": "#FFFFFF",
-      "printPDF": "downloads/03-balon-pliego.pdf?v=PA2-03",
+      "printPDF": "https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/Quelec-03-Balon-pliego-300ppp.pdf",
       "sheetCm": [
         70,
         100
       ],
       "texture": "03-balon-PA203.png",
       "textureSHA256": "1a25d8ce0db0868cdd5c96430292cda47d199720fc6d8aceb2767e997a4c5b35",
-      "layerSourceName": "Balón de fútbol con chincheta roja tachata roja.psd"
+      "layerSourceName": "Balón de fútbol con chincheta roja tachata roja.psd",
+      "printJPG": "https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/03-balon-300ppp.jpg",
+      "printPPI": 300
     },
     {
       "file": "05-sonrisa-PA202.jpg",
@@ -65,11 +71,13 @@
         1484
       ],
       "paperColor": "#FFFFFF",
-      "printPDF": "downloads/05-sonrisa-pliego.pdf",
+      "printPDF": "https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/Quelec-05-Sonrisa-pliego-300ppp.pdf",
       "sheetCm": [
         100,
         70
-      ]
+      ],
+      "printJPG": "https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/05-sonrisa-300ppp.jpg",
+      "printPPI": 300
     }
   ]
 }
