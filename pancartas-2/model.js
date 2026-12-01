@@ -5,10 +5,10 @@
 const printDownloads = 'https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/';
 
 export const DEFAULT_DESIGNS = Object.freeze([
-  { id: 'osito', code: 'C2-01', name: 'Osito de peluche', orientation: 'portrait', artUrl: 'assets/01-osito-PA202.jpg', jpgUrl: printDownloads + '01-osito-300ppp.jpg', paperColor: '#ffffff', profile: 0 },
+  { id: 'osito', code: 'C2-01', name: 'Osito de peluche', orientation: 'portrait', artUrl: 'assets/01-osito-PA202.jpg', drips: { url: 'assets/01-osito-remates.png', top: 1484.0000, height: 163.3113 }, jpgUrl: printDownloads + '01-osito-300ppp.jpg', paperColor: '#ffffff', profile: 0 },
   { id: 'lapices', code: 'C2-02', name: 'Lápices rotos', orientation: 'portrait', artUrl: 'assets/02-lapices-PA204.png', jpgUrl: printDownloads + '02-lapices-300ppp.jpg', paperColor: '#1a184e', profile: 1 },
-  { id: 'balon', code: 'C2-03', name: 'Balón de fútbol', orientation: 'portrait', artUrl: 'assets/03-balon-PA203.png', jpgUrl: printDownloads + '03-balon-300ppp.jpg', paperColor: '#ffffff', profile: 2 },
-  { id: 'sonrisa', code: 'C2-05', name: 'Sonrisa', orientation: 'landscape', artUrl: 'assets/05-sonrisa-PA202.jpg', jpgUrl: printDownloads + '05-sonrisa-300ppp.jpg', paperColor: '#ffffff', profile: 4 },
+  { id: 'balon', code: 'C2-03', name: 'Balón de fútbol', orientation: 'portrait', artUrl: 'assets/03-balon-PA203.png', drips: { url: 'assets/03-balon-remates.png', top: 1484.0000, height: 204.4746 }, jpgUrl: printDownloads + '03-balon-300ppp.jpg', paperColor: '#ffffff', profile: 2 },
+  { id: 'sonrisa', code: 'C2-05', name: 'Sonrisa', orientation: 'landscape', artUrl: 'assets/05-sonrisa-PA202.jpg', drips: { url: 'assets/05-sonrisa-remates.png', top: 1474.9315, height: 159.6026 }, jpgUrl: printDownloads + '05-sonrisa-300ppp.jpg', paperColor: '#ffffff', profile: 4 },
 ]);
 
 // Five shallow, asymmetric offcuts. Coordinates run around each boundary;

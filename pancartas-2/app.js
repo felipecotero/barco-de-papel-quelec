@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
-import { buildPlacards, DEFAULT_DESIGNS, sheetSize, placeArtwork } from './model.js?v=PA2-04-HD';
+import { buildPlacards, DEFAULT_DESIGNS, sheetSize, placeArtwork } from './model.js?v=PA2-04-HD-remates';
 
 const $ = selector => document.querySelector(selector);
 const V = a => new THREE.Vector3(...a);
@@ -76,11 +76,21 @@ function textureFor(design) {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = rect.paperColor;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(im, rect.x * canvas.width, rect.y * canvas.height, rect.w * canvas.width, rect.h * canvas.height);
+  const x = rect.x * canvas.width, y = rect.y * canvas.height;
+  const w = rect.w * canvas.width, h = rect.h * canvas.height;
+  ctx.drawImage(im, x, y, w, h);
+  if (design.drips) {
+    // Print and model share a registration in pixels of the original illustration.
+    const scaleY = h / im.naturalHeight;
+    ctx.drawImage(images.get(design.drips.url), x, y + design.drips.top * scaleY, w, design.drips.height * scaleY);
+  }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   texture.userData.sourceRectUV = { x: rect.x, y: rect.y, width: rect.w, height: rect.h };
+  texture.userData.inkBottomUV = design.drips
+    ? Math.min(1, rect.y + (design.drips.top + design.drips.height) / im.naturalHeight * rect.h)
+    : rect.y + rect.h;
   texture.userData.sourceUncropped = !(design.id === 'lapices' && design.orientation === 'portrait');
   texture.userData.paperColor = rect.paperColor;
   textures.push(texture);
@@ -103,10 +113,10 @@ function fit(direction = null, artwork = false) {
   if (artFocused) {
     const board = boards[selected];
     const mesh = board.faceMeshes[face];
-    const rect = mesh.userData.baseMaterial.map.userData.sourceRectUV;
+    const { sourceRectUV: rect, inkBottomUV } = mesh.userData.baseMaterial.map.userData;
     const halfWidth = board.width * rect.width / 2, halfHeight = board.height * rect.height / 2;
     box = new THREE.Box3().setFromPoints([
-      mesh.localToWorld(new THREE.Vector3(-halfWidth, -halfHeight, 0)),
+      mesh.localToWorld(new THREE.Vector3(-halfWidth, (.5 - inkBottomUV) * board.height, 0)),
       mesh.localToWorld(new THREE.Vector3(halfWidth, halfHeight, 0)),
     ]);
   }
@@ -287,7 +297,7 @@ function bind() {
   };
   $('#share').onclick = async () => {
     const u = new URL(location.href);
-    u.searchParams.set('rev', 'PA2-04-HD');
+    u.searchParams.set('rev', 'PA2-04-HD-remates');
     u.searchParams.delete('ilustracion');
     u.hash = 'vista=' + encodeURIComponent(JSON.stringify({ v: 3, selectedId: designs[selected].id, mode, face, stage, explode, artFocused, labels: labelsOn, dimensions: dimensions.getState().visible, orientations: Object.fromEntries(designs.map(d => [d.id, d.orientation])), camera: camera.position.toArray(), target: controls.target.toArray() }));
     try { await navigator.clipboard.writeText(u.href); notify('Enlace de esta vista copiado.'); }
@@ -360,8 +370,8 @@ function restore() {
   return false;
 }
 async function start() {
-  await Promise.all(designs.map(async d => {
-    const url = d.artUrl || d.image || d.asset;
+  const urls = designs.flatMap(d => [d.artUrl || d.image || d.asset, d.drips?.url].filter(Boolean));
+  await Promise.all(urls.map(async url => {
     const image = await new THREE.ImageLoader().loadAsync(url);
     images.set(url, image);
   }));

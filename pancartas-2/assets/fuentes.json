@@ -1,5 +1,5 @@
 {
-  "revision": "PA2-04",
+  "revision": "PA2-04-HD-remates",
   "faces": "Misma ilustración en cada cara, derecha y sin espejo.",
   "artworks": [
     {
@@ -18,7 +18,9 @@
         100
       ],
       "printJPG": "https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/01-osito-300ppp.jpg",
-      "printPPI": 300
+      "printPPI": 300,
+      "dripOverlay": "01-osito-remates.png",
+      "dripOverlaySHA256": "3582fc6c3e4d50cfb5c58f74e20755de42ca97e2729da00dec1ceb25fc8d9bf1"
     },
     {
       "file": "02-lapices-PA204.jpg",
@@ -59,7 +61,9 @@
       "textureSHA256": "1a25d8ce0db0868cdd5c96430292cda47d199720fc6d8aceb2767e997a4c5b35",
       "layerSourceName": "Balón de fútbol con chincheta roja tachata roja.psd",
       "printJPG": "https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/03-balon-300ppp.jpg",
-      "printPPI": 300
+      "printPPI": 300,
+      "dripOverlay": "03-balon-remates.png",
+      "dripOverlaySHA256": "bf8e787fbca3f3a3503b41c10fe3918115e930b176767edf2b5a71d26bf4b6c4"
     },
     {
       "file": "05-sonrisa-PA202.jpg",
@@ -77,7 +81,9 @@
         70
       ],
       "printJPG": "https://github.com/felipecotero/barco-de-papel-quelec/releases/download/carteles-2-pliego-300ppp/05-sonrisa-300ppp.jpg",
-      "printPPI": 300
+      "printPPI": 300,
+      "dripOverlay": "05-sonrisa-remates.png",
+      "dripOverlaySHA256": "f51b7c0bd53f82a91ce814c439d0cf1ad6e5c7bdcc32358681702d1b9fdcfc09"
     }
   ]
 }
