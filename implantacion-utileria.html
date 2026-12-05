@@ -1,6 +1,64 @@
 <!doctype html>
 <html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111b18"><title>Implantación en la plaza · Quelec</title>
+<meta name="theme-color" content="#111b18"><title>Implantación en la plaza · Quelec</title><script id="appearance">(() => {
+  const key = 'quelec.implantacion.tema';
+  const choices = ['auto', 'dia', 'noche'];
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+  const root = document.documentElement;
+
+  function storedChoice() {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  const explicitChoice = new URLSearchParams(location.search).get('tema');
+  let choice = choices.includes(explicitChoice) ? explicitChoice : storedChoice();
+  if (!choices.includes(choice)) choice = 'auto';
+
+  function syncMatrix() {
+    const frame = document.querySelector('#matrix iframe');
+    try {
+      if (frame?.contentDocument?.documentElement) {
+        frame.contentDocument.documentElement.dataset.theme = root.dataset.theme;
+      }
+    } catch { /* Some file viewers isolate the preview. */ }
+  }
+
+  function applyTheme() {
+    const night = choice === 'noche' || (choice === 'auto' && system.matches);
+    root.dataset.theme = night ? 'night' : 'day';
+    document.querySelector('meta[name="theme-color"]').content = night ? '#101916' : '#f7f6ef';
+    document.querySelectorAll('button[data-preference]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.preference === choice));
+    });
+    syncMatrix();
+  }
+
+  applyTheme();
+  if (system.addEventListener) system.addEventListener('change', applyTheme);
+  else system.addListener(applyTheme);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const picker = document.getElementById('theme-picker');
+    const frame = document.querySelector('#matrix iframe');
+    frame?.addEventListener('load', syncMatrix);
+    picker.addEventListener('click', event => {
+      const option = event.target.closest('button[data-preference]');
+      if (!option) return;
+      choice = option.dataset.preference;
+      try { localStorage.setItem(key, choice); } catch { /* Keep the choice for this visit. */ }
+      try {
+        const url = new URL(location.href);
+        if (url.searchParams.has('tema')) {
+          if (choice === 'auto') url.searchParams.delete('tema');
+          else url.searchParams.set('tema', choice);
+          history.replaceState(history.state, '', url);
+        }
+      } catch { /* Local previews may disable history. */ }
+      applyTheme();
+    });
+    applyTheme();
+  }, {once:true});
+})();
+</script>
 <style>
 :root{color-scheme:dark;--bg:#101916;--panel:#19251f;--sub:#1e2e26;--line:#3a4b40;--weak:#9faf9e;--text:#f1f1df;--lime:#dfef98;--ink:#213221;--peach:#f0c695;--blue:#98d1ce;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;--serif:Georgia,"Times New Roman",serif;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;accent-color:var(--lime)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--text);background:var(--bg)}button,a,input,select,summary{-webkit-tap-highlight-color:transparent}button,input,select{font:inherit;color:inherit}button,a,select,summary{touch-action:manipulation}a{color:var(--lime)}button{cursor:pointer}button:disabled{opacity:.3;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,[data-plan-zone]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}button{border:0}button,:link,summary{transition:background .15s,color .15s,border-color .15s}h1,h2,h3,p,figure{margin:0}h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.045em}h1{font-size:clamp(32px,4.8vw,64px);line-height:1.04}h2{font-size:clamp(25px,3.3vw,41px);line-height:1.13}h3{font-size:16px}.wrap{max-width:1512px;margin:auto;padding:0 clamp(14px,3.4vw,56px)}.mono,.eyebrow,.meta,.footlabel{font-family:var(--mono)}.eyebrow,.footlabel{text-transform:uppercase;letter-spacing:.09em;font-size:10px;font-weight:650}.eyebrow{color:var(--lime)}.meta{font-size:11px;color:var(--weak)}.top{border-bottom:1px solid var(--line);padding-block:13px}.top .wrap,.tools,.scene-nav,.act-nav,.scene-top,.figure-head,.zone-title,.list-head,.detail-head,.frame-foot,.links,.bed-head,.object-line{display:flex;align-items:center;gap:10px}.top .wrap{justify-content:space-between}.back{display:inline-flex;align-items:center;gap:9px;color:var(--text);font-weight:600;text-decoration:none;font-size:13px}.back svg,.icon{width:19px;height:19px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.back svg{width:17px}.top a:hover,.links a:hover{text-decoration:underline;text-underline-offset:4px}.tools a{font-size:12px;text-decoration:none;color:var(--weak)}.tools a + a{border-left:1px solid var(--line);padding-left:12px}.mast{padding:26px 0 21px;display:grid;grid-template-columns:1fr minmax(220px,315px);gap:18px;align-items:end}.mast p{margin:0 0 8px}.search-wrap{position:relative;width:100%}.search-box{display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#1d2923;color:var(--weak)}.search-box:focus-within{border-color:var(--lime)}.search-box input{width:100%;height:43px;color:var(--text);background:transparent;border:0;outline:none;min-width:0}.search-box input::placeholder{color:#b3c0b0}.search-results{position:absolute;top:calc(100% + 5px);width:max(100%,300px);right:0;background:#233328;border:1px solid #58705a;border-radius:9px;padding:4px;box-shadow:0 10px 35px #0008;z-index:8;max-height:340px;overflow:auto}.search-results button{width:100%;border-radius:5px;background:none;text-align:left;padding:8px 10px;color:var(--text);display:block}.search-results button:hover,.search-results button:focus-visible{background:#354738}.search-results small{display:block;color:#c4d0bd;margin-top:3px}.search-results p{padding:9px;color:var(--weak)}[hidden]{display:none!important}
@@ -12,6 +70,312 @@
 @media(max-width:690px){.wrap{padding-inline:13px}.top{padding-block:9px}.tools a{font-size:11px}.back{font-size:12px}.mast{padding:13px 0 12px;grid-template-columns:1fr;gap:10px}.mast p{margin-bottom:4px}.mast h1{font-size:34px}.search-box input{height:38px}.search-results{width:100%}.controls{padding:7px 0}.act-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:3px}.act-nav button{padding:4px 10px;min-height:36px}.scene-top{padding:13px 0 10px}.scene-counter{font-size:10px}.grid{display:flex;flex-direction:column;gap:10px}.frame,.objects{width:100%}.figure-head,.list-head{min-height:38px;padding:9px 11px}.figure-head small{font-size:10px}.plot-area{width:min(100%,400px)}.stage-body.has-bed{display:flex;flex-direction:column;align-items:stretch}.has-bed .bed-box{order:-1;margin:8px}.has-bed .plot-area{border-top:1px solid var(--line)}.bed-format{grid-template-columns:minmax(77px,.68fr) minmax(130px,1.32fr);gap:8px;padding:8px}.bed-head{padding:7px 9px}.bed-note{padding:0 8px 8px}.bed-item{min-height:36px}.object-list{max-height:240px}.object-row{min-height:44px}.frame-foot{padding:8px 11px;gap:8px;font-size:11px}.map-card button{font-size:11px;min-height:27px}.station button{min-height:38px}.detail{padding:12px}.detail h3{font-size:25px}.tools{gap:5px}.tools a + a{padding-left:5px}.scene-top h2{font-size:28px}.tooltip{font-size:12px}.search-box{padding:0 10px}}
 @media(max-width:690px){.bed-format{grid-template-columns:1fr;gap:4px}.bed-picture{max-height:145px;min-height:115px}.bed-entries{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.bed-item{min-height:44px}.bed-head small{font-size:9px}.map-card button{min-height:34px}.bed-entries .bed-item:nth-child(odd):last-child{grid-column:1/-1}.station,.object-list{scrollbar-gutter:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}@media print{body{background:white;color:black}.top,.mast .search-wrap,.controls,.supplement,footer,.tooltip,.scene-counter,.detail figure{display:none!important}.grid{display:block}.frame{break-inside:avoid}.objects{margin-top:12px}.plot-area{max-width:360px}.detail{color:black}.frame,.objects,.object-row{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Layout and target sizes shared by both color themes. */
+.wrap,.mast,.controls,.scene-nav,.scene-top,.grid,.stage-body,.frame,.objects,
+.search-wrap,.search-results,.bed-box,.bed-format,.detail,.object-list{min-width:0}
+.wrap{padding-left:max(clamp(14px,3.4vw,56px),env(safe-area-inset-left));padding-right:max(clamp(14px,3.4vw,56px),env(safe-area-inset-right))}
+.scene-nav select{text-overflow:ellipsis;white-space:nowrap}
+.scene-top h2,.detail h3,.object-row span,.station button,.bed-item span,.detail figure a,.sources figcaption,.links a,.search-results button{overflow-wrap:anywhere}
+.scene-top>div{min-width:0}.scene-counter{flex:0 0 auto}
+.figure-head{align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.search-box input{font-size:max(16px,1rem)}
+.search-results{width:max(100%,min(320px,calc(100vw - 28px)));max-height:min(48vh,360px);max-height:min(48dvh,360px);overscroll-behavior:contain}
+.search-results button{min-height:44px}
+.scene-nav select,.step{min-height:44px}.step{flex:0 0 44px}
+.bed-format>*{min-width:0}.bed-picture{max-width:100%}.bed-entries{align-items:stretch}
+.bed-item{min-height:44px;line-height:1.24;padding:7px 8px}
+.bed-item small{font-size:11px!important;line-height:1.25}
+.object-row{min-height:44px}.object-list{overscroll-behavior:contain}
+.map-card{box-sizing:border-box;max-width:clamp(98px,39%,178px);padding:2px}
+.map-card button{font-size:clamp(12px,1.15vw,14px);line-height:1.2;min-height:36px;padding:5px 7px}
+.map-card button:focus-visible,.bed-item:focus-visible{outline-offset:0}
+.frame-foot{flex-wrap:wrap}.search-wrap,#plot,#bed,#detail{scroll-margin-block:12px}
+.sources img,.matrix iframe{max-width:100%}
+@media(min-width:880px){
+  .grid{display:grid;grid-template-columns:minmax(0,1.82fr) minmax(270px,.88fr);align-items:start}
+  .objects{position:sticky;top:12px}.object-list{max-height:clamp(140px,29vh,285px)}
+  .plot-area{width:min(100%,570px)}
+}
+@media(min-width:880px) and (max-width:1199px){
+  .stage-body.has-bed{grid-template-columns:1fr}.has-bed .bed-box{margin:0 12px 12px}
+  .has-bed .bed-format{grid-template-columns:minmax(150px,.9fr) minmax(190px,1.1fr)}
+  .has-bed .bed-picture{max-height:165px}
+}
+@media(min-width:1200px){
+  .stage-body.has-bed{grid-template-columns:minmax(0,1.35fr) minmax(225px,.8fr)}
+  .has-bed .bed-format{grid-template-columns:1fr}.has-bed .bed-picture{max-height:160px}
+}
+@media(max-width:879px){
+  .controls{display:grid;grid-template-columns:1fr;gap:7px}
+  .act-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;overflow:visible;gap:4px}
+  .act-nav button{min-width:0;padding:4px;min-height:42px}
+  .scene-nav{display:flex;gap:6px;width:100%;min-width:0}
+  .scene-nav select{min-width:0;flex:1 1 auto;width:0;max-width:none;font-size:16px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.frame,.objects{width:100%}
+  .plot-area{width:min(100%,510px)}.objects{position:static}
+  .frame-foot{gap:7px 13px;line-height:1.35}
+  .station button{min-height:40px}.map-card button{min-height:42px}
+  .search-results{right:0;max-width:calc(100vw - 25px)}
+}
+@media(min-width:560px) and (max-width:879px){
+  #stage-body.has-bed{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(210px,.88fr);align-items:center}
+  .has-bed .plot-area{border-top:0;order:0}.has-bed .bed-box{order:1;margin:10px 10px 10px 0}
+  .has-bed .bed-format{grid-template-columns:1fr;padding:7px;gap:7px}.has-bed .bed-entries{grid-template-columns:1fr}
+  .has-bed .bed-picture{min-height:70px;max-height:140px}
+  .objects{display:grid;grid-template-columns:minmax(205px,.8fr) minmax(0,1.2fr);align-items:start}
+  .objects .list-head{grid-column:1/-1}.object-list{max-height:clamp(210px,53vh,415px);grid-column:1}
+  .detail{grid-column:2;border-top:0;border-left:1px solid var(--line);min-height:100%}
+}
+@media(max-width:559px){
+  .wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  .mast{padding:13px 0 10px;gap:9px}.search-results{width:100%;min-width:0}
+  .search-box input{min-height:44px}.act-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  .act-nav button{min-height:44px;padding-inline:2px}.scene-top{align-items:center;gap:6px}
+  .scene-top h2{font-size:clamp(23px,6.6vw,31px)}.figure-head small{line-height:1.25}
+  .stage-body.has-bed{display:flex;flex-direction:column;align-items:stretch}
+  .has-bed .bed-box{order:-1;margin:8px}.has-bed .plot-area{border-top:1px solid var(--line)}
+  .bed-format{grid-template-columns:1fr;gap:6px}.bed-picture{min-height:110px;max-height:165px}
+  .bed-entries{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .bed-item{padding:6px 7px;min-height:46px;font-size:12px;align-items:flex-start}
+  .bed-item .bed-marker{margin-top:1px}.bed-entries .bed-item:last-child:nth-child(odd){grid-column:1/-1}
+  .bed-item small{margin-top:2px}.plot-area{width:min(100%,465px)}
+  .map-card{max-width:clamp(94px,37%,157px)}.map-card button{min-height:44px}
+  .object-list{max-height:286px}.relative-refs{grid-template-columns:minmax(0,1fr)}
+  .station{border-right:0;border-bottom:1px solid var(--line)}.station:last-child{border-bottom:0}
+  .station button{min-height:44px}.tooltip{max-width:min(308px,calc(100vw - 14px))}
+  .details-mini summary,.supplement>details>summary{min-height:44px;align-content:center}
+}
+@media(max-width:360px){
+  .wrap{padding-left:max(9px,env(safe-area-inset-left));padding-right:max(9px,env(safe-area-inset-right))}
+  .bed-item{font-size:11.5px;padding:5px}.bed-head{gap:4px}
+}
+@media(pointer:coarse){
+  .act-nav button,.map-card button,.station button{min-height:44px}
+  .object-list{scroll-padding:4px}.details-mini summary{min-height:44px;align-content:center}
+}
+@media(orientation:landscape) and (max-height:550px) and (min-width:560px){
+  .mast{padding-block:9px;grid-template-columns:minmax(0,1fr) minmax(192px,.68fr)}
+  .mast h1{font-size:clamp(28px,4.5vw,42px)}.mast p{margin-bottom:3px}
+  .controls{gap:4px;padding-block:5px}.scene-top{padding-block:9px}.scene-top h2{font-size:26px}
+  .objects{position:static}.search-results{max-height:52vh;max-height:52dvh}.matrix iframe{min-height:270px}
+}
+@media(max-height:760px) and (min-width:880px){.objects{position:static}}
+@media(max-width:559px){
+  .plot-area:has(.map-card){box-sizing:content-box;padding-block:44px}
+  .plot-area:has(.map-card) .plan{height:auto;aspect-ratio:600/660}
+}
+@media(max-width:375px){
+  .plot-area:has(.map-card button+button){padding-block:75px}
+}
+
+html[data-theme="day"] {
+  color-scheme: light;
+  --bg: #f7f6ef;
+  --panel: #fffef9;
+  --sub: #e9eee3;
+  --line: #b4bcae;
+  --weak: #49584b;
+  --text: #16271d;
+  --lime: #365b2c;
+  --ink: #fff;
+  --peach: #70421d;
+  --blue: #006f82;
+}
+.theme-picker {
+  display:inline-flex; align-items:center; flex:0 0 auto; padding:3px; gap:2px;
+  border:1px solid var(--line); border-radius:12px; background:var(--panel);
+}
+.theme-picker button {
+  font:600 12px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  min-width:45px; min-height:38px; padding:6px 9px; display:inline-flex; gap:5px;
+  align-items:center; justify-content:center; border-radius:8px; color:var(--weak); background:transparent;
+}
+.theme-picker button:hover {background:var(--sub);color:var(--text)}
+.theme-picker button[aria-pressed="true"] {background:var(--lime);color:var(--ink)}
+.theme-picker .icon {width:15px;height:15px;stroke-width:1.8}
+.top .tools {margin-inline-start:auto}
+.top .wrap {flex-wrap:wrap;column-gap:clamp(12px,2.5vw,34px)}
+.top a {display:inline-flex;align-items:center;min-height:34px}
+@media (pointer:coarse){
+  .theme-picker button,.top a{min-height:44px}
+}
+@media(max-width:650px){
+  .top {padding-block:5px}
+  .top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 6px}
+  .top .back {grid-column:1;grid-row:1;min-width:0;line-height:1.2;justify-self:start;font-size:13px}
+  .top .tools{grid-column:1;grid-row:2;justify-self:start;margin:0;flex-wrap:wrap;gap:1px 6px}
+  .top .tools a{min-height:29px;line-height:1.18;font-size:12px}
+  .top .tools a+a{padding-left:6px}
+  .top .theme-picker{grid-column:2;grid-row:1 / span 2}
+  .theme-picker button{min-height:44px;min-width:44px;padding:4px 5px}
+  .theme-picker .icon{display:none}
+}
+@media(max-width:359px){
+  .top .tools{gap:0 4px}.top .tools a{font-size:11px}.top .tools a+a{padding-left:4px}
+}
+html[data-theme="day"] .search-box,
+html[data-theme="day"] .scene-nav select,
+html[data-theme="day"] .step {background:#fffef9;border-color:#889584}
+html[data-theme="day"] .search-box input::placeholder {color:#536153}
+html[data-theme="day"] .search-results {background:#fffef9;border-color:#788a75;box-shadow:0 8px 26px #2c412820}
+html[data-theme="day"] .search-results button:hover,
+html[data-theme="day"] .search-results button:focus-visible {background:#e3ebdc}
+html[data-theme="day"] .search-results small,
+html[data-theme="day"] .act-nav button {color:#415442}
+html[data-theme="day"] .act-nav button[aria-pressed=true]{color:var(--ink);background:var(--lime)}
+html[data-theme="day"] .stage-body {
+  background-color:#f1f1e7;
+  background-image:linear-gradient(#697b5a12 1px,transparent 1px),linear-gradient(90deg,#697b5a12 1px,transparent 1px);
+}
+html[data-theme="day"] .map-card {
+  background:#fffef6; border-color:#4c6747; box-shadow:0 2px 5px #31432c24;
+}
+html[data-theme="day"] .map-card button {color:#244d24}
+html[data-theme="day"] .map-card button + button {border-color:#b9c7ae}
+html[data-theme="day"] .map-card.proposed {background:#fff6e7;border-color:#8b602e}
+html[data-theme="day"] .map-card.proposed button {color:#663a16}
+html[data-theme="day"] .map-card button:hover,
+html[data-theme="day"] .map-card button.is-highlight {background:#365b2c;color:#fff}
+html[data-theme="day"] .map-card.proposed button:hover,
+html[data-theme="day"] .map-card.proposed button.is-highlight {background:#70421d;color:#fff}
+html[data-theme="day"] .frame-foot {color:var(--weak)}
+html[data-theme="day"] .tooltip {background:#fffef9;border:2px solid #35522e;color:#142519;box-shadow:0 5px 16px #243b2a32}
+html[data-theme="day"] .tooltip small {color:#364939}
+html[data-theme="day"] .bed-box {background:#faf9ec;border-color:#a4af95}
+html[data-theme="day"] .bed-head {border-color:#b5bfa7}
+html[data-theme="day"] .bed-item {border-color:#8b9d7c;background:#f6f8ed;color:#274324}
+html[data-theme="day"] .bed-item:hover,
+html[data-theme="day"] .bed-item.is-highlight {background:#365b2c;color:#fff}
+html[data-theme="day"] .relative-refs {background:#eff2e9}
+html[data-theme="day"] .station .footlabel {color:#455740}
+html[data-theme="day"] .station button {border-color:#879879;color:#2b4d28;background:#fffef8}
+html[data-theme="day"] .station.proposed button {border-color:#916c40;color:#693c16;background:#fff7e9}
+html[data-theme="day"] .station button:hover,
+html[data-theme="day"] .station button.is-highlight {background:#e1ead6}
+html[data-theme="day"] .object-row {color:#263b2a}
+html[data-theme="day"] .object-row[aria-pressed=true],
+html[data-theme="day"] .object-row:hover,
+html[data-theme="day"] .object-row.is-highlight {border-color:#90a180;background:#e5eddd;color:#1e321f}
+html[data-theme="day"] .object-row svg {color:#45663c}
+html[data-theme="day"] .detail .worknote {color:#263b2d}
+html[data-theme="day"] .detail figure,
+html[data-theme="day"] .detail figure img {background:#f0f1e7}
+html[data-theme="day"] .sources p,
+html[data-theme="day"] .sources li {color:#394d3b}
+html[data-theme="day"] .matrix iframe {background:#f7f6ef}
+
+/* Planta de la plaza — materiales y códigos de acceso. */
+html[data-theme='day'] #plan {
+  --pl-paper: #fffdf4;
+  --pl-ink: #182923;
+  --pl-outline: #485b50;
+  --pl-arena: #f2ebd9;
+  --pl-tier: #dadfd3;
+  --pl-deck: #acc2a8;
+  --pl-ramp: #ced8b6;
+  --pl-hot: #ffe08b;
+  --pl-selected: #5d330b;
+  background: var(--pl-paper);
+}
+html[data-theme='day'] #plan text {
+  fill: var(--pl-ink);
+  stroke: none;
+  font-weight: 650;
+}
+html[data-theme='day'] #plan text[font-size="10"] { font-size: 12px; }
+html[data-theme='day'] #plan [data-plan-zone] text[font-size="15"] { font-weight: 780; }
+html[data-theme='day'] #plan ellipse[fill="#1c2a24"] {
+  fill: var(--pl-tier); stroke: var(--pl-outline);
+}
+html[data-theme='day'] #plan ellipse[fill="none"] { stroke: #7b897b; }
+html[data-theme='day'] #plan g[stroke="#718271"] { stroke: #6a7b6b; opacity: .78; }
+html[data-theme='day'] #plan ellipse[fill="#25372d"] {
+  fill: var(--pl-arena); stroke: var(--pl-outline);
+}
+html[data-theme='day'] #plan ellipse[fill="url(#ip2-arena-dust)"] { stroke: #889282; }
+html[data-theme='day'] #ip2-arena-dust circle { fill: #8b7655; }
+html[data-theme='day'] #plan path[stroke="#809584"] { stroke: #586b58; opacity: .54; }
+html[data-theme='day'] #plan [fill="#35483c"],
+html[data-theme='day'] #plan [fill="#324738"] {
+  fill: var(--pl-ramp); stroke: var(--pl-outline);
+}
+html[data-theme='day'] #ip2-ramp path,
+html[data-theme='day'] #ip2-ramp-z path { stroke: #38503c; opacity: .62; }
+html[data-theme='day'] #plan [fill="#28372d"] { fill: #c6d3bf; stroke: var(--pl-outline); }
+html[data-theme='day'] #plan path[stroke="#788c77"],
+html[data-theme='day'] #plan path[stroke="#93a694"] { stroke: var(--pl-outline); }
+html[data-theme='day'] #plan [data-plan-zone="Tarima"] .signal {
+  fill: var(--pl-deck); stroke: var(--pl-outline);
+}
+html[data-theme='day'] #ip2-deck path { stroke: #3f5843; opacity: .38; }
+html[data-theme='day'] #plan [data-plan-zone="Tarima"] path { stroke: #425c45; }
+html[data-theme='day'] #plan g[fill="#2e4033"] { fill: #c3ccc0; stroke: var(--pl-outline); }
+html[data-theme='day'] #plan [data-plan-zone="F"] .signal { fill: var(--pl-paper); stroke: var(--pl-ink); }
+html[data-theme='day'] #plan [data-plan-zone="F"] path { stroke: var(--pl-outline); }
+html[data-theme='day'] #plan rect[fill="#213025"],
+html[data-theme='day'] #plan rect[fill="#19271e"] {
+  fill: var(--pl-paper); stroke: var(--pl-outline); stroke-width: 1; opacity: 1;
+}
+html[data-theme='day'] #plan [fill="#a4b89c"] { fill: #f4f5dd; stroke: var(--pl-ink); stroke-width: 1.7; }
+html[data-theme='day'] #plan path[stroke="#50654f"] { stroke: var(--pl-outline); }
+
+/* Se conservan la línea continua de implantación y la discontinua de propuesta. */
+html[data-theme='day'] #plan [data-connector] line {
+  stroke: #26492f; stroke-width: 1.8; vector-effect: non-scaling-stroke;
+}
+html[data-theme='day'] #plan [data-connector] line[stroke-dasharray] { stroke: #753a13; }
+html[data-theme='day'] #plan [data-connector].is-highlight line { stroke-width: 2.8; }
+
+/* Los tres estados comparten el mismo lenguaje visual con ratón, teclado y toque. */
+html[data-theme='day'] #plan .plan-zone:is(:hover, :focus-visible, .is-highlight) {
+  filter: none;
+  stroke: none;
+}
+html[data-theme='day'] #plan .plan-zone:is(:hover, :focus-visible, .is-highlight) .signal,
+html[data-theme='day'] #plan .plan-zone:is(:hover, :focus-visible, .is-highlight) rect[fill="#213025"],
+html[data-theme='day'] #plan .plan-zone:is(:hover, :focus-visible, .is-highlight) rect[fill="#19271e"] {
+  fill: var(--pl-hot); stroke: var(--pl-selected); stroke-width: 2.6;
+}
+html[data-theme='day'] #plan .plan-zone:is(:hover, :focus-visible, .is-highlight) text {
+  fill: var(--pl-selected); font-weight: 820;
+}
+html[data-theme='day'] #plan [data-plan-zone="E1"]:is(:hover, :focus-visible, .is-highlight) path {
+  stroke: var(--pl-selected); stroke-width: 2.6;
+}
+html[data-theme='day'] #plan [data-plan-zone="Arena"]:is(:focus-visible, .is-highlight) ellipse {
+  stroke: var(--pl-selected); stroke-width: 2.2; stroke-dasharray: 7 5;
+}
+html[data-theme='day'] #plan .plan-zone:focus-visible {
+  outline: 2px solid #145477; outline-offset: 2px;
+}
+
+/* Cama-carriola — el cubrelecho conserva el arte del modelo. */
+html[data-theme='day'] .bed-picture { background: #fffdf4; border-radius: 6px; }
+html[data-theme='day'] .bed-picture [data-bed-row] { color: #1a3027; }
+html[data-theme='day'] .bed-picture [data-bed-row] path:first-of-type {
+  stroke: #fffdf4; stroke-width: 4;
+}
+html[data-theme='day'] .bed-picture [data-bed-row] path:last-of-type {
+  stroke: currentColor; stroke-width: 1.8;
+}
+html[data-theme='day'] .bed-picture [data-bed-row] .bubble {
+  fill: #fffdf4; stroke: currentColor; stroke-width: 1.9;
+}
+html[data-theme='day'] .bed-picture [data-bed-row] text { fill: currentColor; font-weight: 800; }
+html[data-theme='day'] .bed-picture [data-bed-row]:is(:hover, :focus-visible, .is-highlight) {
+  color: #502706;
+}
+html[data-theme='day'] .bed-picture [data-bed-row]:is(:hover, :focus-visible, .is-highlight) .bubble {
+  fill: #ffe08b; stroke: currentColor; stroke-width: 2.8;
+}
+html[data-theme='day'] .bed-picture [data-bed-row].is-highlight circle[fill="transparent"] {
+  stroke: #fffdf4; stroke-width: 2;
+}
+html[data-theme='day'] .bed-picture [data-bed-row]:focus-visible circle[fill="transparent"] {
+  stroke: #145477; stroke-width: 2.2;
+}
+
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M4 12h17"/></symbol>
@@ -20,7 +384,10 @@
 <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
 </defs></svg>
-<header><div class="top"><div class="wrap"><a class="back" href="https://felipecotero.github.io/barco-de-papel-quelec/"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Taller de objetos</a><div class="tools"><a href="https://docs.google.com/spreadsheets/d/1t27je6JxBW-YFWS2447voBxXteYOc_-aFYKlyV_VN9A/edit#gid=208375212" target="_blank" rel="noopener">Google Sheets ↗</a><a href="https://felipecotero.github.io/barco-de-papel-quelec/Quelec_Implantacion_Utileria.xlsx?rev=IP02" download>Matriz Excel ↓</a></div></div></div>
+<header><div class="top"><div class="wrap"><a class="back" href="https://felipecotero.github.io/barco-de-papel-quelec/"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Taller de objetos</a><div class="tools"><a href="https://docs.google.com/spreadsheets/d/1t27je6JxBW-YFWS2447voBxXteYOc_-aFYKlyV_VN9A/edit#gid=208375212" target="_blank" rel="noopener">Google Sheets ↗</a><a href="https://felipecotero.github.io/barco-de-papel-quelec/Quelec_Implantacion_Utileria.xlsx?rev=IP02" download>Matriz Excel ↓</a></div><div class="theme-picker" id="theme-picker" role="group" aria-label="Apariencia del visor">
+<button data-preference="auto" type="button" title="Seguir el aspecto del dispositivo" aria-label="Automático, seguir el aspecto del dispositivo">Auto</button>
+<button data-preference="dia" type="button" title="Usar el modo diurno"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>Día</button>
+<button data-preference="noche" type="button" title="Usar el modo nocturno"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M19.9 14.6A8.6 8.6 0 0 1 9.4 4.1a8.6 8.6 0 1 0 10.5 10.5Z"/></svg>Noche</button></div></div></div>
 <div class="wrap"><div class="mast"><div><p class="eyebrow">Quelec y la semilla del futuro</p><h1>Implantación en la plaza</h1></div>
 <div class="search-wrap"><label class="search-box"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" placeholder="Buscar un objeto en la obra…" aria-label="Buscar un objeto o una escena" autocomplete="off" aria-controls="search-results"></label><div id="search-results" class="search-results" hidden></div></div></div>
 <div class="controls"><nav id="acts" class="act-nav" aria-label="Actos y preparación"></nav><div class="scene-nav"><button class="step" id="prev" aria-label="Momento anterior"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button><select id="scenes" aria-label="Momento del acto"></select><button class="step" id="next" aria-label="Momento siguiente"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button></div></div></div></header>
@@ -229,7 +596,148 @@
 <p>Las imágenes de las fichas provienen de los modelos y artes del Taller de Objetos. La ficha de cada pieza enlaza a su referencia.</p></div></details>
 <details class="matrix" id="matrix"><summary>Matriz de trabajo y herramientas CSV</summary><div><div class="links"><a href="https://docs.google.com/spreadsheets/d/1t27je6JxBW-YFWS2447voBxXteYOc_-aFYKlyV_VN9A/edit#gid=208375212" target="_blank" rel="noopener">Abrir en Google Sheets ↗</a><a href="https://felipecotero.github.io/barco-de-papel-quelec/Quelec_Implantacion_Utileria.xlsx?rev=IP02" download>Descargar Excel ↓</a></div><iframe loading="lazy" title="Matriz original con preparación, acción, retiro e intercambio CSV" data-srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;es&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Quelec — Utilería en la plaza&lt;/title&gt;&lt;style&gt;
 :root{color-scheme:dark;--bg:#101817;--panel:#192522;--line:#3b4a42;--ink:#f2f3df;--muted:#b2bfb4;--lime:#daf17e;--amber:#f5cb85}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}header{padding:24px max(20px,calc((100vw - 1320px)/2));border-bottom:1px solid var(--line)}.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--lime)}h1{font-weight:550;font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;margin:6px 0}p{margin:8px 0;color:var(--muted)}button,input,select,.link{font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:11px 13px;min-height:44px}button,.link{cursor:pointer}button:hover,.link:hover{border-color:var(--lime)}button[aria-pressed=true]{background:var(--lime);color:#172115;border-color:var(--lime)}a{color:var(--lime)}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.link{text-decoration:none;display:inline-block}.tabs{display:flex;gap:8px;overflow:auto;padding:16px 20px 12px;max-width:1360px;margin:auto}.tabs button{white-space:nowrap;flex-shrink:0}.filters{display:flex;gap:8px;max-width:1320px;margin:0 auto;padding:0 20px 16px}.filters input{flex:1;min-width:130px}.layout{max-width:1320px;margin:auto;display:grid;grid-template-columns:minmax(300px, .95fr) minmax(360px,1.05fr);gap:22px;padding:0 20px 40px}.map-panel{align-self:start;position:sticky;top:12px;border:1px solid var(--line);background:var(--panel);border-radius:18px;overflow:hidden}.map-head{padding:16px 18px;border-bottom:1px solid var(--line)}h2{font-size:18px;margin:0;font-weight:550}.small{font-size:12px}.map-wrap{padding:8px}svg{display:block;width:100%;height:auto;max-height:660px}.arena{fill:#1e2d28;stroke:#8b9c7b;stroke-width:2}.stage{fill:#34423a;stroke:#849274;stroke-width:1.5}.ramp{fill:#2b3b33;stroke:#849274;stroke-width:1.5}.svg-label{fill:#d4ddc5;font:13px system-ui;text-anchor:middle}.door rect{fill:#27392e;stroke:#a2b583;stroke-width:1.5;rx:10}.door text{fill:#edf5d1;font:bold 17px system-ui;text-anchor:middle}.door{cursor:pointer;outline:none}.door.active rect{fill:#daf17e;stroke:#daf17e}.door.active text{fill:#162113}.door:focus rect{stroke:white;stroke-width:4}.door.dim{opacity:.45}.ref rect{stroke-dasharray:4 3}.legend{padding:0 18px 16px;color:var(--muted);font-size:12px}.legend strong{color:var(--lime)}.results-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}.badge{font-size:12px;color:var(--amber);border:1px solid #655238;padding:3px 8px;border-radius:20px}.card{border:1px solid var(--line);background:var(--panel);border-radius:14px;margin-bottom:12px;overflow:hidden}.card-head{padding:16px;border:0;background:none;text-align:left;width:100%;display:flex;gap:12px;justify-content:space-between;border-radius:0}.card-head h3{margin:4px 0 0;font-size:18px;font-weight:550}.id{font-size:11px;color:var(--lime);letter-spacing:.07em}.card-body{padding:0 16px 16px}.field{padding:10px 0;border-top:1px solid var(--line)}.field b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}.pending{color:var(--amber);font-size:13px;padding:12px;background:#302b20;border-radius:9px;margin-top:8px}.source{font-size:11px;color:var(--muted);margin-top:12px}.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}.chips button{padding:5px 10px;min-height:36px;font-size:12px}.empty{padding:24px;border:1px dashed var(--line);border-radius:12px}.summary{font-size:13px;color:var(--muted);padding-bottom:14px}.notice{max-width:1280px;margin:0 auto 18px;padding:12px 16px;border-left:3px solid var(--amber);background:#28271e;font-size:13px;color:#ecddbe}details{padding:14px 18px;border-top:1px solid var(--line)}summary{cursor:pointer;color:var(--muted)}.hidden{display:none}#status{font-size:12px;color:var(--amber)}@media(max-width:760px){header{padding:20px}.layout{grid-template-columns:1fr;gap:16px}.map-panel{position:static}svg{max-height:480px}.tabs{padding-top:12px}.filters{padding-left:20px;padding-right:20px}.tools{gap:6px}.tools .link,.tools button{font-size:13px}.notice{margin:0 20px 16px}h1{font-size:30px}}@media print{body{background:white;color:black}.tools,.tabs,.filters,.map-panel,.chips{display:none}.layout{display:block}.card{break-inside:avoid;color:black;background:white;border-color:#bbb}.card-body.hidden{display:block}.card-head{color:black}.field b,p,.summary,.source{color:#555}.pending{background:#fff4d6;color:#735000}header{padding:0 20px}.notice{color:black;background:white}}
-header{padding:12px 16px}.tabs{flex-wrap:wrap}.notice,.map-panel,header .eyebrow,.tools a,.map-panel+section .summary{display:none}.layout{display:block;max-width:100%;padding:0 12px 25px}.map-panel{display:none}header h1{font-size:20px}.tabs{padding:12px}.tabs button{font-size:12px}.filters{padding:6px 12px 12px}.tools{margin-top:8px}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;header&gt;&lt;div class=&quot;eyebrow&quot;&gt;Quelec y la semilla del futuro&lt;/div&gt;&lt;h1&gt;Matriz de implantación&lt;/h1&gt;&lt;p&gt;Consulta y exporta los movimientos anotados en la reunión.&lt;/p&gt;&lt;div class=&quot;tools&quot;&gt;&lt;a class=&quot;link&quot; id=&quot;sheets&quot; href=&quot;https://docs.google.com/spreadsheets/d/1t27je6JxBW-YFWS2447voBxXteYOc_-aFYKlyV_VN9A/edit&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Abrir matriz en Google Sheets ↗&lt;/a&gt;&lt;button id=&quot;download&quot;&gt;Descargar vista CSV&lt;/button&gt;&lt;button id=&quot;import&quot;&gt;Actualizar desde CSV&lt;/button&gt;&lt;button id=&quot;print&quot;&gt;Imprimir&lt;/button&gt;&lt;input id=&quot;file&quot; type=&quot;file&quot; accept=&quot;.csv,text/csv&quot; hidden&gt;&lt;/div&gt;&lt;p class=&quot;small&quot;&gt;Versión de trabajo · 5 diciembre 2026 · Basada en la reunión y el cuaderno de María Paula.&lt;/p&gt;&lt;div id=&quot;status&quot; role=&quot;status&quot;&gt;&lt;/div&gt;&lt;/header&gt;&lt;nav class=&quot;tabs&quot; id=&quot;tabs&quot; aria-label=&quot;Bloques de la obra&quot;&gt;&lt;/nav&gt;&lt;div class=&quot;filters&quot;&gt;&lt;input id=&quot;search&quot; type=&quot;search&quot; placeholder=&quot;Buscar objeto, puerta o acción…&quot; aria-label=&quot;Buscar objeto&quot;&gt;&lt;select id=&quot;view&quot; aria-label=&quot;Detalle a consultar&quot;&gt;&lt;option value=&quot;all&quot;&gt;Todo el movimiento&lt;/option&gt;&lt;option value=&quot;prep&quot;&gt;Preparación previa&lt;/option&gt;&lt;option value=&quot;action&quot;&gt;Salida y acción&lt;/option&gt;&lt;option value=&quot;return&quot;&gt;Retiro y destino&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;div class=&quot;notice&quot;&gt;El plano conserva el dibujo del cuaderno, sin escala. Los puntos indican &lt;strong&gt;referencias asociadas&lt;/strong&gt;, no seguimiento en vivo. Los recorridos que en la reunión se señalaron como “acá / allá” siguen por confirmar.&lt;/div&gt;&lt;main class=&quot;layout&quot;&gt;&lt;section class=&quot;map-panel&quot; aria-label=&quot;Plano interactivo&quot;&gt;&lt;div class=&quot;map-head&quot;&gt;&lt;h2&gt;Planta de la plaza&lt;/h2&gt;&lt;p class=&quot;small&quot; id=&quot;map-instruction&quot;&gt;Toca una puerta o referencia para consultar sus objetos.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;map-wrap&quot;&gt;&lt;svg viewBox=&quot;0 0 600 790&quot; role=&quot;img&quot; aria-label=&quot;Planta esquemática con A1 a A4 a derecha, B1 a B4 a izquierda, rampas C y D, trampa F y vomitorio X&quot;&gt;&lt;ellipse class=&quot;arena&quot; cx=&quot;300&quot; cy=&quot;395&quot; rx=&quot;244&quot; ry=&quot;329&quot;/&gt;&lt;path class=&quot;stage&quot; d=&quot;M256 140 L344 140 L353 660 L247 660 Z&quot;/&gt;&lt;rect class=&quot;ramp&quot; x=&quot;157&quot; y=&quot;269&quot; width=&quot;99&quot; height=&quot;48&quot;/&gt;&lt;rect class=&quot;ramp&quot; x=&quot;344&quot; y=&quot;269&quot; width=&quot;99&quot; height=&quot;48&quot;/&gt;&lt;rect class=&quot;ramp&quot; x=&quot;157&quot; y=&quot;525&quot; width=&quot;93&quot; height=&quot;48&quot;/&gt;&lt;rect class=&quot;ramp&quot; x=&quot;350&quot; y=&quot;525&quot; width=&quot;93&quot; height=&quot;48&quot;/&gt;&lt;text class=&quot;svg-label&quot; x=&quot;202&quot; y=&quot;342&quot;&gt;D&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;396&quot; y=&quot;342&quot;&gt;D¹ ?&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;202&quot; y=&quot;599&quot;&gt;C&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;396&quot; y=&quot;599&quot;&gt;C¹ ?&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;300&quot; y=&quot;489&quot; transform=&quot;rotate(-90 300 489)&quot;&gt;PASARELA&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;139&quot; y=&quot;434&quot;&gt;ARENA&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;461&quot; y=&quot;434&quot;&gt;ARENA&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;300&quot; y=&quot;760&quot;&gt;X · VOMITORIO&lt;/text&gt;&lt;g id=&quot;nodes&quot;&gt;&lt;/g&gt;&lt;/svg&gt;&lt;/div&gt;&lt;div class=&quot;legend&quot;&gt;&lt;strong&gt;Verde:&lt;/strong&gt; referencias del bloque seleccionado. Contorno discontinuo: referencia funcional o móvil. Cama y altura no son coordenadas de implantación.&lt;/div&gt;&lt;details&gt;&lt;summary&gt;Cómo leer este plano&lt;/summary&gt;&lt;p class=&quot;small&quot;&gt;A queda a la derecha y B a la izquierda, como en la foto. E1 y los sufijos de rampas necesitan validación. Video, técnica, camerinos y Toro vivo/muerto no tienen equivalencia A/B confirmada. No se dibujan ubicaciones inventadas para ellos.&lt;/p&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;Numeración de los bloques&lt;/summary&gt;&lt;p class=&quot;small&quot;&gt;Organización de consulta a partir del cierre de reunión (01:24:19–01:25:46). Se separan Inicio, Juegos, Portal, Semilla y Final. La numeración hablada fluctúa y debe conciliarse con el libreto.&lt;/p&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;Actualizar con la matriz&lt;/summary&gt;&lt;p class=&quot;small&quot;&gt;En Google Sheets descarga la pestaña Matriz como CSV e impórtala aquí. Se conservan las columnas por su nombre. La actualización dura en esta sesión; vuelve a cargar el CSV al reabrir el HTML. Los cambios en Sheets no se sincronizan automáticamente.&lt;/p&gt;&lt;/details&gt;&lt;/section&gt;&lt;section aria-live=&quot;polite&quot;&gt;&lt;div class=&quot;results-head&quot;&gt;&lt;h2 id=&quot;result-title&quot;&gt;Movimientos&lt;/h2&gt;&lt;button id=&quot;clearzone&quot; class=&quot;hidden&quot;&gt;Quitar filtro de zona&lt;/button&gt;&lt;/div&gt;&lt;div id=&quot;summary&quot; class=&quot;summary&quot;&gt;&lt;/div&gt;&lt;div id=&quot;results&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/main&gt;&lt;script&gt;
+header{padding:12px 16px}.tabs{flex-wrap:wrap}.notice,.map-panel,header .eyebrow,.tools a,.map-panel+section .summary{display:none}.layout{display:block;max-width:100%;padding:0 12px 25px}.map-panel{display:none}header h1{font-size:20px}.tabs{padding:12px}.tabs button{font-size:12px}.filters{padding:6px 12px 12px}.tools{margin-top:8px}/* The matrix runs in its own srcdoc. Its controls inherit this document&#x27;s theme. */
+@media screen {
+  html[data-theme=&quot;day&quot;] {
+    color-scheme: light;
+    --bg: #f4f4eb;
+    --panel: #fffef7;
+    --ink: #192d23;
+    --muted: #475d4e;
+    --line: #9ba99a;
+    --lime: #315d38;
+    --amber: #78450d;
+  }
+
+  html[data-theme=&quot;day&quot;] :is(input, select) {
+    border-color: #748572;
+    background-color: #fffef9;
+  }
+
+  html[data-theme=&quot;day&quot;] input::placeholder {
+    color: #536756;
+    opacity: 1;
+  }
+
+  html[data-theme=&quot;day&quot;] :is(.tabs, .tools, .chips) button:hover,
+  html[data-theme=&quot;day&quot;] #clearzone:hover {
+    border-color: var(--lime);
+    background-color: #e4eddc;
+    color: var(--ink);
+  }
+
+  html[data-theme=&quot;day&quot;] button[aria-pressed=&quot;true&quot;],
+  html[data-theme=&quot;day&quot;] button[aria-pressed=&quot;true&quot;]:hover {
+    background-color: var(--lime);
+    border-color: var(--lime);
+    color: #fffef7;
+  }
+
+  html[data-theme=&quot;day&quot;] .card-head {
+    color: var(--ink);
+    background-color: var(--panel);
+  }
+
+  html[data-theme=&quot;day&quot;] .card-head[aria-expanded=&quot;true&quot;],
+  html[data-theme=&quot;day&quot;] .card-head:hover {
+    background-color: #e9eee2;
+  }
+
+  html[data-theme=&quot;day&quot;] .card-head &gt; span {
+    color: var(--lime);
+    font-weight: 700;
+  }
+
+  html[data-theme=&quot;day&quot;] .pending,
+  html[data-theme=&quot;day&quot;] .badge,
+  html[data-theme=&quot;day&quot;] .notice {
+    color: var(--amber);
+    background-color: #fff1d0;
+    border-color: #a27837;
+  }
+
+  html[data-theme=&quot;day&quot;] .card-body &gt; .small:first-child {
+    padding-top: .65rem;
+  }
+
+  html[data-theme=&quot;day&quot;] ::selection {
+    color: #fff;
+    background-color: #315d38;
+  }
+
+  :is(button, a, input, select, summary):focus-visible {
+    outline: 3px solid var(--lime);
+    outline-offset: 2px;
+  }
+
+  .card-head:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .layout &gt; section, .card-head &gt; div, .filters &gt; *, .results-head &gt; * {
+    min-inline-size: 0;
+  }
+
+  .field, .source, .pending, .card-head h3, #status,
+  .empty, .id, .card-body td, .card-body th {
+    overflow-wrap: anywhere;
+  }
+
+  .card-head {
+    align-items: center;
+  }
+
+  .card-head &gt; span {
+    flex: 0 0 auto;
+  }
+
+  .card-body table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    color: var(--ink);
+  }
+
+  .card-body :is(td, th) {
+    padding: .4rem;
+    border-bottom: 1px solid var(--line);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  @media (max-width: 560px) {
+    header { padding: 12px; }
+    .tools, .tabs, .chips { gap: 6px; }
+    .tabs { overflow: visible; }
+    .tabs button, .tools button, .chips button, #clearzone {
+      white-space: normal;
+      min-height: 44px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+    }
+    .tabs button { flex-shrink: 1; }
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+    .filters :is(input, select) {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
+      font-size: 16px;
+    }
+    .results-head { flex-wrap: wrap; }
+    .card-head { gap: 8px; padding: 12px; }
+    .card-head h3 { font-size: 17px; line-height: 1.3; }
+    .card-body { padding-inline: 12px; }
+  }
+}
+
+&lt;/style&gt;&lt;script&gt;try { document.documentElement.dataset.theme=parent.document.documentElement.dataset.theme; } catch {document.documentElement.dataset.theme=matchMedia(&#x27;(prefers-color-scheme: dark)&#x27;).matches?&#x27;night&#x27;:&#x27;day&#x27;;}&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;header&gt;&lt;div class=&quot;eyebrow&quot;&gt;Quelec y la semilla del futuro&lt;/div&gt;&lt;h1&gt;Matriz de implantación&lt;/h1&gt;&lt;p&gt;Consulta y exporta los movimientos anotados en la reunión.&lt;/p&gt;&lt;div class=&quot;tools&quot;&gt;&lt;a class=&quot;link&quot; id=&quot;sheets&quot; href=&quot;https://docs.google.com/spreadsheets/d/1t27je6JxBW-YFWS2447voBxXteYOc_-aFYKlyV_VN9A/edit&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Abrir matriz en Google Sheets ↗&lt;/a&gt;&lt;button id=&quot;download&quot;&gt;Descargar vista CSV&lt;/button&gt;&lt;button id=&quot;import&quot;&gt;Actualizar desde CSV&lt;/button&gt;&lt;button id=&quot;print&quot;&gt;Imprimir&lt;/button&gt;&lt;input id=&quot;file&quot; type=&quot;file&quot; accept=&quot;.csv,text/csv&quot; hidden&gt;&lt;/div&gt;&lt;p class=&quot;small&quot;&gt;Versión de trabajo · 5 diciembre 2026 · Basada en la reunión y el cuaderno de María Paula.&lt;/p&gt;&lt;div id=&quot;status&quot; role=&quot;status&quot;&gt;&lt;/div&gt;&lt;/header&gt;&lt;nav class=&quot;tabs&quot; id=&quot;tabs&quot; aria-label=&quot;Bloques de la obra&quot;&gt;&lt;/nav&gt;&lt;div class=&quot;filters&quot;&gt;&lt;input id=&quot;search&quot; type=&quot;search&quot; placeholder=&quot;Buscar objeto, puerta o acción…&quot; aria-label=&quot;Buscar objeto&quot;&gt;&lt;select id=&quot;view&quot; aria-label=&quot;Detalle a consultar&quot;&gt;&lt;option value=&quot;all&quot;&gt;Todo el movimiento&lt;/option&gt;&lt;option value=&quot;prep&quot;&gt;Preparación previa&lt;/option&gt;&lt;option value=&quot;action&quot;&gt;Salida y acción&lt;/option&gt;&lt;option value=&quot;return&quot;&gt;Retiro y destino&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;div class=&quot;notice&quot;&gt;El plano conserva el dibujo del cuaderno, sin escala. Los puntos indican &lt;strong&gt;referencias asociadas&lt;/strong&gt;, no seguimiento en vivo. Los recorridos que en la reunión se señalaron como “acá / allá” siguen por confirmar.&lt;/div&gt;&lt;main class=&quot;layout&quot;&gt;&lt;section class=&quot;map-panel&quot; aria-label=&quot;Plano interactivo&quot;&gt;&lt;div class=&quot;map-head&quot;&gt;&lt;h2&gt;Planta de la plaza&lt;/h2&gt;&lt;p class=&quot;small&quot; id=&quot;map-instruction&quot;&gt;Toca una puerta o referencia para consultar sus objetos.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;map-wrap&quot;&gt;&lt;svg viewBox=&quot;0 0 600 790&quot; role=&quot;img&quot; aria-label=&quot;Planta esquemática con A1 a A4 a derecha, B1 a B4 a izquierda, rampas C y D, trampa F y vomitorio X&quot;&gt;&lt;ellipse class=&quot;arena&quot; cx=&quot;300&quot; cy=&quot;395&quot; rx=&quot;244&quot; ry=&quot;329&quot;/&gt;&lt;path class=&quot;stage&quot; d=&quot;M256 140 L344 140 L353 660 L247 660 Z&quot;/&gt;&lt;rect class=&quot;ramp&quot; x=&quot;157&quot; y=&quot;269&quot; width=&quot;99&quot; height=&quot;48&quot;/&gt;&lt;rect class=&quot;ramp&quot; x=&quot;344&quot; y=&quot;269&quot; width=&quot;99&quot; height=&quot;48&quot;/&gt;&lt;rect class=&quot;ramp&quot; x=&quot;157&quot; y=&quot;525&quot; width=&quot;93&quot; height=&quot;48&quot;/&gt;&lt;rect class=&quot;ramp&quot; x=&quot;350&quot; y=&quot;525&quot; width=&quot;93&quot; height=&quot;48&quot;/&gt;&lt;text class=&quot;svg-label&quot; x=&quot;202&quot; y=&quot;342&quot;&gt;D&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;396&quot; y=&quot;342&quot;&gt;D¹ ?&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;202&quot; y=&quot;599&quot;&gt;C&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;396&quot; y=&quot;599&quot;&gt;C¹ ?&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;300&quot; y=&quot;489&quot; transform=&quot;rotate(-90 300 489)&quot;&gt;PASARELA&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;139&quot; y=&quot;434&quot;&gt;ARENA&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;461&quot; y=&quot;434&quot;&gt;ARENA&lt;/text&gt;&lt;text class=&quot;svg-label&quot; x=&quot;300&quot; y=&quot;760&quot;&gt;X · VOMITORIO&lt;/text&gt;&lt;g id=&quot;nodes&quot;&gt;&lt;/g&gt;&lt;/svg&gt;&lt;/div&gt;&lt;div class=&quot;legend&quot;&gt;&lt;strong&gt;Verde:&lt;/strong&gt; referencias del bloque seleccionado. Contorno discontinuo: referencia funcional o móvil. Cama y altura no son coordenadas de implantación.&lt;/div&gt;&lt;details&gt;&lt;summary&gt;Cómo leer este plano&lt;/summary&gt;&lt;p class=&quot;small&quot;&gt;A queda a la derecha y B a la izquierda, como en la foto. E1 y los sufijos de rampas necesitan validación. Video, técnica, camerinos y Toro vivo/muerto no tienen equivalencia A/B confirmada. No se dibujan ubicaciones inventadas para ellos.&lt;/p&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;Numeración de los bloques&lt;/summary&gt;&lt;p class=&quot;small&quot;&gt;Organización de consulta a partir del cierre de reunión (01:24:19–01:25:46). Se separan Inicio, Juegos, Portal, Semilla y Final. La numeración hablada fluctúa y debe conciliarse con el libreto.&lt;/p&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;Actualizar con la matriz&lt;/summary&gt;&lt;p class=&quot;small&quot;&gt;En Google Sheets descarga la pestaña Matriz como CSV e impórtala aquí. Se conservan las columnas por su nombre. La actualización dura en esta sesión; vuelve a cargar el CSV al reabrir el HTML. Los cambios en Sheets no se sincronizan automáticamente.&lt;/p&gt;&lt;/details&gt;&lt;/section&gt;&lt;section aria-live=&quot;polite&quot;&gt;&lt;div class=&quot;results-head&quot;&gt;&lt;h2 id=&quot;result-title&quot;&gt;Movimientos&lt;/h2&gt;&lt;button id=&quot;clearzone&quot; class=&quot;hidden&quot;&gt;Quitar filtro de zona&lt;/button&gt;&lt;/div&gt;&lt;div id=&quot;summary&quot; class=&quot;summary&quot;&gt;&lt;/div&gt;&lt;div id=&quot;results&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/main&gt;&lt;script&gt;
 const DATA={&quot;blocks&quot;:[&quot;1 · Inicio&quot;,&quot;2 · Juegos&quot;,&quot;3 · Portal del futuro&quot;,&quot;4 · Llegada de la semilla&quot;,&quot;Final · Florecimiento&quot;],&quot;rows&quot;:[[&quot;1 · Inicio&quot;,&quot;Carteles de los gruñones&quot;,4,&quot;Bajo/junto a escalera de acceso&quot;,&quot;A4 / técnica&quot;,&quot;Entregar al subir. Disponer los cuatro en zigzag sobre tarima.&quot;,&quot;Animadores de objetos los retiran al final del segmento / enlace con Ciudad gris.&quot;,&quot;Resolver soportes: tubos negros o bases. Marcar posiciones con dirección.&quot;,&quot;A4&quot;,&quot;01:49–08:33; foto 2&quot;,&quot;Salida: E1&quot;],[&quot;1 · Inicio&quot;,&quot;Gorrito de Quelec&quot;,null,&quot;En la cama antes de la función. Vestuario lo recoge para la aparición.&quot;,&quot;Junto al escenario&quot;,&quot;Pasarlo a Quelec en su aparición.&quot;,&quot;Con vestuario; destino no fijado.&quot;,&quot;Gorrito de frailejón para Ciudad gris. Probar comodidad en las acrobacias. El gorro de capitán pertenece al juego de barcos.&quot;,&quot;&quot;,&quot;08:33–10:24; foto 2; indicación de Felipe, 5 dic.&quot;,&quot;&quot;],[&quot;1 · Inicio&quot;,&quot;Cama de la abuela&quot;,1,&quot;Junto a sonido / escalera, sin ocupar arena inicial&quot;,&quot;Acceso por probar&quot;,&quot;Subir para la habitación. Preparar recorrido hacia el lado donde terminan los barcos.&quot;,&quot;Conservar para Portal del futuro; no retirar definitivamente.&quot;,&quot;Probar con cama real. No se cerró subida, traslado ni código de rampa.&quot;,&quot;Escalera&quot;,&quot;03:52–06:07; 10:51–16:53; 32:22–33:55&quot;,&quot;&quot;],[&quot;1 · Inicio&quot;,&quot;Barquito de papel que rompen&quot;,1,&quot;En cama: almohada o bajo colchón&quot;,&quot;Con la cama&quot;,&quot;Entregar en la escena de la abuela.&quot;,&quot;Retiro de restos no precisado.&quot;,&quot;Confirmar escondite con actriz.&quot;,&quot;Cama&quot;,&quot;10:51–11:25; 13:54–14:15&quot;,&quot;&quot;],[&quot;1 · Inicio&quot;,&quot;Cobijita de la abuela&quot;,1,&quot;Sobre la cama desde el inicio&quot;,&quot;Con la cama&quot;,&quot;Conservar disponible para la elevación posterior.&quot;,&quot;Se retira con la cama.&quot;,&quot;&quot;,&quot;Cama&quot;,&quot;13:54–14:24; 51:38–51:52&quot;,&quot;&quot;],[&quot;1 · Inicio&quot;,&quot;Sombreros piratas y espadas&quot;,null,&quot;Cama, colgados; alternativa perchero&quot;,&quot;Con intérpretes&quot;,&quot;Disponibles para el juego de barcos.&quot;,&quot;Recibir al terminar uso; destino no fijado.&quot;,&quot;Probar dónde colgarlos. Perchero no disponible en primeras dos funciones según conversación.&quot;,&quot;Cama&quot;,&quot;14:15–15:04; foto 2&quot;,&quot;&quot;],[&quot;1 · Inicio&quot;,&quot;Grulla de papel de la cama&quot;,1,&quot;En otra almohada desde el inicio&quot;,&quot;Con la cama&quot;,&quot;Reservar para el momento posterior al portal.&quot;,&quot;Retiro por definir.&quot;,&quot;Evitar aplastarla. Distinguir de la grulla que transporta la semilla.&quot;,&quot;Cama&quot;,&quot;57:22–57:57; foto 2&quot;,&quot;&quot;],[&quot;2 · Juegos&quot;,&quot;Barco grande partible&quot;,1,&quot;Al lado de video, en arena; no bajo escenario&quot;,&quot;Por probar con el objeto&quot;,&quot;Arena de un lado, subir por una rampa y bajar por la opuesta. Partirse sobre tarima.&quot;,&quot;Una mitad hacia Toro vivo y otra hacia Toro muerto; dejar en desembarcos.&quot;,&quot;No convertir estos nombres en A/B sin validar. Probar volumen, ocultamiento y recorrido.&quot;,&quot;Video&quot;,&quot;00:00–01:49; 19:24–22:28&quot;,&quot;&quot;],[&quot;2 · Juegos&quot;,&quot;Barquitos de la flotilla&quot;,null,&quot;Distribuidos en accesos / burladero&quot;,&quot;Foto: A1 y B1; audio: Toro muerto / A4&quot;,&quot;Entrar distribuidos. Retirar los que caen durante cada disparo.&quot;,&quot;Desembarcos; no vuelven a usarse durante la obra.&quot;,&quot;Contraste foto/audio: validar puertas y reparto. No está cerrado.&quot;,&quot;&quot;,&quot;16:53–17:26; 19:06–22:28; foto 2&quot;,&quot;Salida: A1 y B1&quot;],[&quot;2 · Juegos&quot;,&quot;Sombrero, garfio y loro de gruñones&quot;,null,&quot;Acceso A3&quot;,&quot;A3&quot;,&quot;Entrar para juego de piratas/gruñones.&quot;,&quot;Recibir tras el juego; destino no precisado.&quot;,&quot;Se menciona entrada por A3; confirmar distribución del conjunto.&quot;,&quot;A3&quot;,&quot;17:36–18:00&quot;,&quot;&quot;],[&quot;2 · Juegos&quot;,&quot;Cauchera y balones de disparo&quot;,null,&quot;Con gruñones cerca de su acceso&quot;,&quot;Puerta sin código fijado&quot;,&quot;Acompaña el juego de barcos. Coordinar su cambio de lado con el desplazamiento escénico.&quot;,&quot;Tras el juego, llevar hacia camerinos para posterior traslado a X.&quot;,&quot;Ensayar recorrido y manipulación. No se cerró uso contra peluches/nave.&quot;,&quot;&quot;,&quot;18:00–21:47; 37:04–38:28; 01:00:17–01:00:32&quot;,&quot;&quot;],[&quot;2 · Juegos&quot;,&quot;Banderas roja y negra&quot;,2,&quot;Arriba, en los dos puntos&quot;,&quot;Descienden con los puntos&quot;,&quot;Bajarlas antes de los barcos. Retirarlas hacia lados y dejar puntos disponibles para peluches.&quot;,&quot;Retiro lateral; destino concreto no fijado.&quot;,&quot;Probar despliegue y asignar quién recibe. No se cerró mecanismo.&quot;,&quot;Altura&quot;,&quot;23:17–27:42; 29:09–29:43&quot;,&quot;&quot;],[&quot;2 · Juegos&quot;,&quot;Peluches pequeños&quot;,2,&quot;Cerca del escenario / rampa; posible camerino&quot;,&quot;Asistentes entregan al hermano&quot;,&quot;Llegar inmediatamente al finalizar barcos. Uno es robado por gruñona.&quot;,&quot;Uno sale con gruñona; otro debe ser recibido. Devolución posterior al niño.&quot;,&quot;Definir quién entrega y por qué rampa. Maleta condicionada a que funcione.&quot;,&quot;&quot;,&quot;29:43–31:30; 34:49–35:13; 45:01–45:24; 01:10:14–01:10:46&quot;,&quot;&quot;],[&quot;2 · Juegos&quot;,&quot;Peluches de la acción aérea&quot;,null,&quot;Puntos disponibles desde banderas&quot;,&quot;Enganche próximo al escenario&quot;,&quot;Elevar en transición, bajar al final del juego y desenganchar.&quot;,&quot;Salida caminando con coro; subir sistemas vacíos.&quot;,&quot;Cantidad no explicitada como inventario. Coordinar enganche y entrega con equipo aéreo.&quot;,&quot;Altura&quot;,&quot;29:09–29:43; 37:52–38:42; 44:35–45:24&quot;,&quot;&quot;],[&quot;2 · Juegos&quot;,&quot;Nave modular&quot;,1,&quot;Lugar por definir&quot;,&quot;Acceso por definir&quot;,&quot;Cuatro módulos y punta. Ensayar formaciones, armado y desarmado.&quot;,&quot;Destino no acordado.&quot;,&quot;Probar objeto real. Se discuten pelota/cauchera sin cerrar solución.&quot;,&quot;&quot;,&quot;35:21–38:28; 01:23:05–01:23:33&quot;,&quot;&quot;],[&quot;2 · Juegos&quot;,&quot;Balón de fútbol&quot;,1,&quot;Inflado, debajo de una rampa; preferencia junto a escalera&quot;,&quot;Entrega a Marta cerca del escenario&quot;,&quot;Sube el balón; grupos de jugadores entran por rampas opuestas.&quot;,&quot;Recibir desinflado y ocultar bajo rampa o sacar por técnica.&quot;,&quot;Elegir rampa exacta y persona que recibe. Foto anota técnica.&quot;,&quot;Escalera&quot;,&quot;45:28–45:45; 47:15–50:43; foto 2&quot;,&quot;Entrada: rampas D / C (validar)&quot;],[&quot;2 · Juegos&quot;,&quot;Chincheta&quot;,1,&quot;Cerca de rampa lateral del lado de gruñones&quot;,&quot;Entrega junto al escenario&quot;,&quot;Pasarla sin obligar a gruñones a bajar lejos.&quot;,&quot;Recibir al salir por rampas o técnica.&quot;,&quot;Rampa lateral exacta sin fijar.&quot;,&quot;&quot;,&quot;48:49–50:43; foto 2&quot;,&quot;Entrada: rampas D / C (validar)&quot;],[&quot;2 · Juegos&quot;,&quot;Pito&quot;,1,&quot;Con intérprete; lugar no precisado&quot;,&quot;Con intérprete&quot;,&quot;Marcar fin del juego de fútbol.&quot;,&quot;Con intérprete; destino no precisado.&quot;,&quot;Asignar portador.&quot;,&quot;&quot;,&quot;51:58–52:07&quot;,&quot;&quot;],[&quot;3 · Portal del futuro&quot;,&quot;Cama y cobijita&quot;,1,&quot;Lado de cierre de barcos / zona de elevación&quot;,&quot;Cama ya presente&quot;,&quot;Enganchar y elevar en el punto de mitad señalado. Bajar y desenganchar después del portal.&quot;,&quot;Hacia desembarco: se dicen A1 y B1 sin cierre inequívoco.&quot;,&quot;Equipo aéreo debe fijar punto y recorrido. No interpretar el croquis como plano de rigging.&quot;,&quot;Cama&quot;,&quot;50:43–51:52; 55:48–57:22&quot;,&quot;&quot;],[&quot;3 · Portal del futuro&quot;,&quot;Antena, audífonos y cono&quot;,null,&quot;Muy cerca de tarima / debajo de rampa&quot;,&quot;Base del portal o escaleras opuestas&quot;,&quot;Gruñones buscan al hermano; entregar sin recorridos largos.&quot;,&quot;Recibir cuando salen persiguiéndolo.&quot;,&quot;Foto parece decir cascos; audio aclara cono. Validar conjunto y ubicación: antena quizá no cabe abajo.&quot;,&quot;Portal&quot;,&quot;57:57–01:00:54; 01:02:58–01:03:27; foto 2&quot;,&quot;Entrada: bajo rampa&quot;],[&quot;4 · Llegada de la semilla&quot;,&quot;Grulla con semilla dentro&quot;,1,&quot;Arriba, junto al sistema del hermano&quot;,&quot;Desde altura&quot;,&quot;Hacer llegar grulla con semilla al viajero; Rafa lleva grulla y semilla al comenzar luces.&quot;,&quot;Gruñones o ciudadanía retiran grulla; opción no cerrada.&quot;,&quot;Resolver mecanismo con equipo aéreo. El lugar señalado verbalmente no tiene código de puerta.&quot;,&quot;Altura&quot;,&quot;01:01:13–01:01:52; 01:02:58–01:03:45; 01:10:11–01:10:46&quot;,&quot;&quot;],[&quot;4 · Llegada de la semilla&quot;,&quot;Lucecitas&quot;,null,&quot;Canastas por accesos A2, A3, B2 y B3 según foto&quot;,&quot;A2 / A3 / B2 / B3 (foto)&quot;,&quot;Repartir por ambos lados, con reservas. Ciudadanía entra con luces.&quot;,&quot;Devolver a mesas/canastas al salir. Encargado recoge y lleva a cargar.&quot;,&quot;Confirmar cantidades por puerta. Extras para manos/pies y orquesta no garantizados.&quot;,&quot;A2 A3 B2 B3&quot;,&quot;01:03:28–01:05:08; 01:11:20–01:12:20; foto 1&quot;,&quot;Salida y entrada: A2, A3, B2, B3&quot;],[&quot;4 · Llegada de la semilla&quot;,&quot;Mesas de escena&quot;,null,&quot;Fuera del área de coreografía vertical&quot;,&quot;Durante la persecución&quot;,&quot;Entrar para el momento de semilla. No dejarlas sobre tarima desde inicio.&quot;,&quot;Bajarlas después del paso del niño y la semilla.&quot;,&quot;Confirmar número, disponibilidad y posiciones con equipo. No se fijaron códigos.&quot;,&quot;&quot;,&quot;01:05:08–01:07:12; 01:09:30–01:09:52&quot;,&quot;&quot;],[&quot;4 · Llegada de la semilla&quot;,&quot;Semilla / canasta&quot;,null,&quot;Con grulla; luego con viajero&quot;,&quot;Niño por rampa sin código&quot;,&quot;Niño lleva semilla; se abre huequito. Viajero lanza canasta a gruñones.&quot;,&quot;Gruñones llevan canasta hacia camerinos.&quot;,&quot;Aclarar si canasta y semilla son el mismo conjunto y marcar rampa del niño.&quot;,&quot;&quot;,&quot;01:09:30–01:10:14&quot;,&quot;&quot;],[&quot;4 · Llegada de la semilla&quot;,&quot;Cauchera, red y al menos un balón&quot;,null,&quot;Base del vomitorio X, tras traslado desde camerinos&quot;,&quot;X&quot;,&quot;Aparecen gruñones. Usan red sobre la gruñona; no se plantea bombardear semilla.&quot;,&quot;Desembarcar rápidamente antes de florecimiento.&quot;,&quot;Ensayar traslado: conversación estima unos diez minutos. Se menciona mínimo un balón.&quot;,&quot;X&quot;,&quot;01:10:46–01:13:35; foto 1&quot;,&quot;&quot;],[&quot;4 · Llegada de la semilla&quot;,&quot;Capita gris / reverso negro&quot;,1,&quot;Junto a cauchera y red en X&quot;,&quot;X&quot;,&quot;Ponérsela a Quelec en la acción indicada.&quot;,&quot;Retirar al terminar; destino no fijado.&quot;,&quot;Coordinar traslado y cambio con vestuario.&quot;,&quot;X&quot;,&quot;01:12:41–01:13:35&quot;,&quot;&quot;],[&quot;Final · Florecimiento&quot;,&quot;Dientes de león&quot;,11,&quot;Abajo, alrededor de flor / trampa F desde inicio&quot;,&quot;F, condicionado a prueba&quot;,&quot;Dos apoyos pasan los dientes encendidos. Actores toman y salen a posiciones.&quot;,&quot;Formar líneas de cinco y seis. Retirar al final; se menciona que bajarían últimos.&quot;,&quot;Probar espacio compartido con tallo y mecanismo. Confirmar orden con colas de pavo.&quot;,&quot;F&quot;,&quot;01:14:09–01:15:57; 01:22:01–01:22:56; foto 1&quot;,&quot;&quot;],[&quot;Final · Florecimiento&quot;,&quot;Colas de pavo&quot;,5,&quot;Propuesta: cuatro bajo rampas y una desde Toro muerto&quot;,&quot;Por abajo de tarimas hacia arena&quot;,&quot;Colocación acostadas con ayuda y arnés preparado; levantar en arena y rodear flor.&quot;,&quot;Bajar hacia los lados y ayudar a desmontar.&quot;,&quot;No resuelto: 6 m, techos de burladero, huecos y rampa de accesibilidad. Probar alternativa en zonas negras de arena.&quot;,&quot;&quot;,&quot;01:15:57–01:22:56&quot;,&quot;&quot;],[&quot;Final · Florecimiento&quot;,&quot;Flores escenográficas&quot;,6,&quot;Implantadas y protegidas desde inicio&quot;,&quot;Permanecen en escena&quot;,&quot;Referencia para florecimiento y organización final.&quot;,&quot;Permanecen como escenografía.&quot;,&quot;Referencia de coordinación; no sumarlas al inventario de utilería. Confirmar si seis incluye central.&quot;,&quot;F&quot;,&quot;01:14:09–01:14:29; 01:21:25–01:22:01&quot;,&quot;&quot;],[&quot;1 · Inicio&quot;,&quot;Maleta y objetos del viajero&quot;,null,&quot;Con viajero; sin posición acordada&quot;,&quot;Preludio&quot;,&quot;Mini preludio y magia. Conversación deja montaje para ensayo posterior.&quot;,&quot;Por definir.&quot;,&quot;Preludio sin desglose de objetos ni puertas en esta reunión.&quot;,&quot;&quot;,&quot;01:23:13–01:24:05&quot;,&quot;&quot;]]};
 let rows=DATA.rows,block=&#x27;Todos&#x27;,zone=&#x27;&#x27;,query=&#x27;&#x27;,view=&#x27;all&#x27;,open=new Set();
 const $=s=&gt;document.querySelector(s),esc=s=&gt;String(s??&#x27;&#x27;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,c=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[c]));
@@ -246,7 +754,7 @@ function render(){
  $(&#x27;#summary&#x27;).textContent=`${list.length} registros${zone?&#x27; en esta referencia&#x27;:&#x27;&#x27;}. ${unmapped} del bloque sin punto exacto en este plano. Una referencia puede corresponder a varios momentos.`;
  $(&#x27;#results&#x27;).innerHTML=list.length?list.map(({r,i})=&gt;{
  const fields=view===&#x27;prep&#x27;?[[3,&#x27;Preparación previa&#x27;]]:view===&#x27;action&#x27;?[[4,&#x27;Salida a escena / acceso&#x27;],[5,&#x27;Acción y recorrido&#x27;]]:view===&#x27;return&#x27;?[[6,&#x27;Retiro y destino&#x27;]]:[[3,&#x27;Preparación previa&#x27;],[4,&#x27;Salida a escena / acceso&#x27;],[5,&#x27;Acción y recorrido&#x27;],[6,&#x27;Retiro y destino&#x27;]];
- return `&lt;article class=&quot;card&quot;&gt;&lt;button class=&quot;card-head&quot; data-card=&quot;${i}&quot; aria-expanded=&quot;${open.has(i)}&quot;&gt;&lt;div&gt;&lt;div class=&quot;id&quot;&gt;U${String(i+1).padStart(2,&#x27;0&#x27;)} · ${esc(r[0])}&lt;/div&gt;&lt;h3&gt;${esc(r[1])}&lt;/h3&gt;&lt;/div&gt;&lt;span&gt;${open.has(i)?&#x27;−&#x27;:&#x27;+&#x27;}&lt;/span&gt;&lt;/button&gt;&lt;div class=&quot;card-body ${open.has(i)?&#x27;&#x27;:&#x27;hidden&#x27;}&quot;&gt;&lt;div class=&quot;small&quot;&gt;Cantidad explícita: ${r[2]===null?&#x27;sin cantidad acordada&#x27;:esc(r[2])}&lt;/div&gt;${fields.map(([j,t])=&gt;`&lt;div class=&quot;field&quot;&gt;&lt;b&gt;${t}&lt;/b&gt;${esc(r[j])}&lt;/div&gt;`).join(&#x27;&#x27;)}${r[7]?`&lt;div class=&quot;pending&quot;&gt;&lt;strong&gt;Por confirmar.&lt;/strong&gt; ${esc(r[7])}&lt;/div&gt;`:&#x27;&#x27;}${r[10]?`&lt;div class=&quot;field small&quot;&gt;&lt;b&gt;Anotación del cuaderno&lt;/b&gt;${esc(r[10])}&lt;/div&gt;`:&#x27;&#x27;}&lt;div class=&quot;chips&quot;&gt;${refs(r).map(z=&gt;`&lt;button data-zone=&quot;${z}&quot;&gt;${z}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;&lt;div class=&quot;source&quot;&gt;Referencia: TXT ${esc(r[9])}&lt;/div&gt;&lt;/div&gt;&lt;/article&gt;`;
+ return `&lt;article class=&quot;card&quot;&gt;&lt;button class=&quot;card-head&quot; data-card=&quot;${i}&quot; aria-expanded=&quot;${open.has(i)}&quot;&gt;&lt;div&gt;&lt;div class=&quot;id&quot;&gt;U${String(i+1).padStart(2,&#x27;0&#x27;)} · ${esc(r[0])}&lt;/div&gt;&lt;h3&gt;${esc(r[1])}&lt;/h3&gt;&lt;/div&gt;&lt;span&gt;${open.has(i)?&#x27;−&#x27;:&#x27;+&#x27;}&lt;/span&gt;&lt;/button&gt;&lt;div class=&quot;card-body ${open.has(i)?&#x27;&#x27;:&#x27;hidden&#x27;}&quot;&gt;&lt;div class=&quot;small&quot;&gt;Cantidad explícita: ${r[2]===null?&#x27;sin cantidad acordada&#x27;:esc(r[2])}&lt;/div&gt;${fields.map(([j,t])=&gt;`&lt;div class=&quot;field&quot;&gt;&lt;b&gt;${t}&lt;/b&gt;${esc(r[j])}&lt;/div&gt;`).join(&#x27;&#x27;)}${r[7]?`&lt;div class=&quot;pending&quot;&gt;&lt;strong&gt;Por confirmar.&lt;/strong&gt; ${esc(r[7])}&lt;/div&gt;`:&#x27;&#x27;}${r[10]?`&lt;div class=&quot;field small&quot;&gt;&lt;b&gt;Anotación del cuaderno&lt;/b&gt;${esc(r[10])}&lt;/div&gt;`:&#x27;&#x27;}&lt;div class=&quot;chips&quot;&gt;${refs(r).map(z=&gt;`&lt;button data-zone=&quot;${z}&quot; aria-pressed=&quot;${zone===z}&quot;&gt;${z}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;&lt;div class=&quot;source&quot;&gt;Referencia: TXT ${esc(r[9])}&lt;/div&gt;&lt;/div&gt;&lt;/article&gt;`;
  }).join(&#x27;&#x27;):`&lt;div class=&quot;empty&quot;&gt;No hay una asignación inequívoca para esta selección. Prueba otra zona o quita el filtro. Los objetos sin punto exacto permanecen en la lista del bloque.&lt;/div&gt;`;
 }
 document.addEventListener(&#x27;click&#x27;,e=&gt;{const b=e.target.closest(&#x27;[data-block]&#x27;),z=e.target.closest(&#x27;[data-zone]&#x27;),c=e.target.closest(&#x27;[data-card]&#x27;);if(b){block=b.dataset.block;zone=&#x27;&#x27;;open=new Set(rows.map((_,i)=&gt;i));render();}if(z){zone=zone===z.dataset.zone?&#x27;&#x27;:z.dataset.zone;open=new Set(rows.map((_,i)=&gt;i));render();}if(c){const i=Number(c.dataset.card);open.has(i)?open.delete(i):open.add(i);render();}});
@@ -430,30 +938,114 @@ function intersectArea(a,b){
   return Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
 }
 function clamp(n,min,max){return Math.max(min,Math.min(n,max));}
-function layoutLabels(){
-  const plot=$('plot'),W=plot.clientWidth,H=plot.clientHeight;if(!W||!H)return;
-  const sx=W/600,sy=H/660,used=[],paths=[];
-  const obstacles=Object.values(ZONES).filter(z=>Number.isFinite(z.x)).map(z=>({x:z.x*sx-13,y:z.y*sy-12,w:26,h:24}));
-  for(const card of $('map-cards').children){
-    const z=zoneInfo(card.dataset.anchor),px=z.x*sx,py=z.y*sy,w=card.offsetWidth,h=card.offsetHeight;
-    const inward=z.x<300?1:-1;
-    const dx=inward>0?20:-w-20,other=inward>0?-w-20:20;
-    const offsets=[[dx,-h/2],[dx,-h-13],[dx,13],[other,-h/2],[-w/2,-h-25],[-w/2,25],[other,-h-13],[other,13],[-w/2,-h-49],[-w/2,49],[dx,-h-57],[dx,57]];
-    let best=null;
-    offsets.forEach(([x,y],rank)=>{
-      const box={x:clamp(px+x,4,W-w-4),y:clamp(py+y,4,H-h-4),w,h};
-      const collision=used.reduce((sum,b)=>sum+intersectArea(box,b),0);
-      const cover=obstacles.reduce((sum,b)=>sum+intersectArea(box,b),0);
-      const score=collision*100+cover*1.5+rank;
-      if(!best||score<best.score)best={box,score};
+/* Called by renderMap and its ResizeObserver, after all callouts exist. */
+function placeMapCallouts(labels, obstacles, width, height) {
+  const occupied = [];
+  const positions = new Map();
+  const pad = 4;
+  const fits = (value, max) => Math.max(pad, Math.min(value, max - pad));
+  // A large two-object label has fewer usable positions than a short, single-object label.
+  const sorted = labels.slice().sort((a,b)=>b.w*b.h-a.w*a.h);
+  for (const {key,px,py,w,h} of sorted) {
+    let bestScore=Infinity, bestBox;
+    function tryPosition(x,y) {
+      const rect={x:fits(x,width-w),y:fits(y,height-h),w,h};
+      const overlap=occupied.reduce((n,o)=>n+intersectArea(rect,o),0);
+      const blocked=obstacles.reduce((n,o)=>{
+        const cx=o.x+o.w/2,cy=o.y+o.h/2;
+        const centerCovered=cx>=rect.x-2&&cx<=rect.x+rect.w+2&&cy>=rect.y-2&&cy<=rect.y+rect.h+2;
+        return n+intersectArea(rect,o)+(centerCovered?12000:0);
+      },0);
+      const nx=clamp(px,rect.x,rect.x+w), ny=clamp(py,rect.y,rect.y+h);
+      const distance=Math.hypot(px-nx,py-ny);
+      // Explicitly keep labels out of the door's tappable and visible area.
+      const score=overlap*1000000+blocked*.45+distance+Math.max(0,15-distance)*10;
+      if(score<bestScore){bestScore=score;bestBox=rect;}
+    }
+    for (const gap of [22,31,44]) {
+      const near=px<width/2?px+gap:px-w-gap;
+      const far=px<width/2?px-w-gap:px+gap;
+      for (const x of [near,far,px-w/2]) {
+        for (const y of [py-h/2,py-h-gap,py+gap]) tryPosition(x,y);
+      }
+    }
+    // A compact viewport with six gates shown can need an additional line of callouts.
+    for(let x=pad;x<width-w+18;x+=18){
+      for(let y=pad;y<height-h+16;y+=16)tryPosition(x,y);
+    }
+    positions.set(key,bestBox);
+    occupied.push({x:bestBox.x-3,y:bestBox.y-3,w:w+6,h:h+6});
+  }
+  return positions;
+}
+function sizeTouchTargets(plotWidth,plotHeight,yOffset) {
+  const sx=plotWidth/600,sy=plotHeight/660;
+  const plan=$('plan');
+  const obstacles=[];
+  plan.querySelectorAll('[data-plan-zone]').forEach(el=>{
+    const z=zoneInfo(el.dataset.planZone);
+    if(!mapped(el.dataset.planZone))return;
+    if(/^[AB][1-4]$/.test(el.dataset.planZone)){
+      const text=el.querySelector('text');
+      const bg=text?.previousElementSibling;
+      if(text && bg?.localName==='rect'){
+        if(!text.dataset.origY)text.dataset.origY=text.getAttribute('y');
+        const units=Math.max(15,11.5/sx);
+        text.setAttribute('font-size',String(units));
+        text.setAttribute('y',String(Number(text.dataset.origY)+(units-15)*.32));
+        const cx=Number(text.getAttribute('x')),baseline=Number(text.getAttribute('y'));
+        const boxWidth=units*1.7+5;
+        bg.setAttribute('x',String(cx-boxWidth/2));bg.setAttribute('width',String(boxWidth));
+        bg.setAttribute('y',String(baseline-units*.96));bg.setAttribute('height',String(units*1.3));
+      }
+    }
+    const touch=el.querySelector('.touch');
+    if(touch && touch.localName==='rect'){
+      if(!touch.dataset.original)touch.dataset.original=['x','y','width','height'].map(k=>touch.getAttribute(k)).join(',');
+      const [x,y,w,h]=touch.dataset.original.split(',').map(Number);
+      const rw=Math.max(w,44/sx),rh=Math.max(h,44/sy);
+      const rx=x+(w-rw)/2,ry=y+(h-rh)/2;
+      touch.setAttribute('x',String(rx));touch.setAttribute('y',String(ry));
+      touch.setAttribute('width',String(rw));touch.setAttribute('height',String(rh));
+      obstacles.push({x:rx*sx-1,y:ry*sy+yOffset-1,w:rw*sx+2,h:rh*sy+2});
+    }else{
+      obstacles.push({x:z.x*sx-15,y:z.y*sy+yOffset-10,w:30,h:20});
+    }
+  });
+  const drawing=$('bed')?.querySelector('svg.bed-picture');
+  const box=drawing?.viewBox?.baseVal;
+  if(box){
+    const r=drawing.getBoundingClientRect();
+    const scale=Math.min(r.width/box.width,r.height/box.height);
+    if(scale>0)drawing.querySelectorAll('[data-bed-row] circle[fill="transparent"]').forEach(el=>{
+      el.setAttribute('r',String(Math.max(16,22/scale)));
     });
-    const b=best.box;used.push({x:b.x-4,y:b.y-4,w:w+8,h:h+8});card.style.left=b.x+'px';card.style.top=b.y+'px';
-    const tx=clamp(px,b.x,b.x+w),ty=clamp(py,b.y,b.y+h);
-    const uncertain=card.classList.contains('proposed'),color=uncertain?'#edc69a':'#deed95';
-    paths.push('<g data-connector="'+escapeHTML(card.dataset.anchor)+'"><line x1="'+z.x+'" y1="'+z.y+'" x2="'+(tx/sx)+'" y2="'+(ty/sy)+'" stroke="'+color+'" stroke-width="1.75" '+(uncertain?'stroke-dasharray="4 4"':'')+'/></g>');
+  }
+  return obstacles;
+}
+function layoutLabels() {
+  const plot=$('plot'),w=plot.clientWidth,h=plot.clientHeight;
+  if(!w||!h)return;
+  const svgRect=$('plan').getBoundingClientRect();
+  const drawingHeight=svgRect.height||h;
+  const yOffset=svgRect.height?svgRect.top-plot.getBoundingClientRect().top:0;
+  const sx=w/600,sy=drawingHeight/660, paths=[];
+  const obstacles=sizeTouchTargets(w,drawingHeight,yOffset);
+  const labels=Array.from($('map-cards').children,card=>{
+    const key=card.dataset.anchor,z=zoneInfo(key);
+    return {key,card,px:z.x*sx,py:z.y*sy+yOffset,w:card.offsetWidth,h:card.offsetHeight,z};
+  });
+  const placements=placeMapCallouts(labels,obstacles,w,h);
+  for(const label of labels){
+    const {key,card,px,py,z}=label,b=placements.get(key);
+    card.style.left=b.x+'px';card.style.top=b.y+'px';
+    const tx=clamp(px,b.x,b.x+b.w),ty=clamp(py,b.y,b.y+b.h);
+    const proposed=card.classList.contains('proposed');
+    paths.push('<g data-connector="'+escapeHTML(key)+'"><line x1="'+z.x+'" y1="'+z.y+'" x2="'+(tx/sx)+'" y2="'+((ty-yOffset)/sy)+'" stroke="'+(proposed?'var(--peach)':'var(--lime)')+'" stroke-width="1.8" '+(proposed?'stroke-dasharray="4 4"':'')+'/></g>');
   }
   $('leaders').innerHTML=paths.join('');
 }
+
 function renderList(){
   const items=alongCue(),unique=new Set(items.map(j=>j.id));
   $('obj-count').textContent=String(unique.size);
