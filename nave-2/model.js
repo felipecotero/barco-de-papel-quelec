@@ -11,6 +11,13 @@ export function buildShip(THREE, options = {}) {
   let glazingOn = options.glazing !== false;
   const panelDepth = .035;
   const fuselageRadius = 1.10;
+  const fin = {
+    rootChord: .60, tipChord: .30, span: .70, rootGap: .050, skin: .002,
+    tabWidth: .10, tabLength: .10, tabStarts: [.10, .40], mountingHeight: .55,
+  };
+  const rootHalfSpacing = (fin.rootGap + fin.skin) / 2;
+  const tape = new THREE.MeshStandardMaterial({ color: '#c6a671', roughness: .83, side: THREE.DoubleSide });
+  const redTape = new THREE.MeshStandardMaterial({ color: '#aa3c37', roughness: .77, side: THREE.DoubleSide });
   const v = (x, y, z) => new Vector3(x, y, z);
   function roundedRect(x, y, width, height, radius) {
     const s = new THREE.Shape();
@@ -154,16 +161,38 @@ export function buildShip(THREE, options = {}) {
     pieces.push(piece);
     return piece;
   }
-  function shellPanel(piece, outer, hole, mapping, depth, material, frame = true) {
+  function shellPanel(piece, outer, hole, mapping, depth, material, tabSlots = false) {
     const perforated = outer.clone();
     if (hole) perforated.holes.push(new THREE.Path(hole.getPoints(36)));
     const front = (x, y) => mapping(x, y, depth / 2);
     const back = (x, y) => mapping(x, y, -depth / 2);
-    surface(piece, perforated, front, material);
-    surface(piece, perforated, back, material);
+    function cutSkinSlots(z) {
+      if (!tabSlots) return perforated;
+      const skinShape = perforated.clone();
+      const radius = fuselageRadius - depth / 2 + z;
+      // Keep both openings level in world coordinates despite the curved skin.
+      const flattenY = y => fin.mountingHeight + y * fuselageRadius / radius;
+      for (const face of [-1, 1]) {
+        for (const offset of fin.tabStarts) {
+          const x = offset - fin.rootChord / 2;
+          const lo = flattenY(face * rootHalfSpacing - .0015);
+          const hi = flattenY(face * rootHalfSpacing + .0015);
+          const slot = new THREE.Path();
+          slot.moveTo(x - .001, lo);
+          slot.lineTo(x - .001, hi);
+          slot.lineTo(x + fin.tabWidth + .001, hi);
+          slot.lineTo(x + fin.tabWidth + .001, lo);
+          slot.closePath();
+          skinShape.holes.push(slot);
+        }
+      }
+      return skinShape;
+    }
+    surface(piece, cutSkinSlots(depth / 2), front, material);
+    surface(piece, cutSkinSlots(-depth / 2), back, material);
     const rim = sampleBoundary(outer);
     strip(piece, rim, front, back, material);
-    if (frame) {
+    {
       const center = rim.reduce((sum, p) => sum.add(p), new THREE.Vector2()).divideScalar(rim.length);
       const inset = rim.map(p => {
         const delta = p.clone().sub(center);
@@ -388,6 +417,79 @@ export function buildShip(THREE, options = {}) {
     noseRoofAtHomeM: 1.86,
     status: 'Posición de transporte elevada: remate de orejas por encima de una referencia adulta de 1,70 m y dos agarres a 1,05 m del suelo, junto al borde inferior de las orejas. Ajustar y ensayar con el portador real.',
   };
+  function buildFin(piece, sign) {
+    // Stations run across the chord. Adjacent stations form one continuous face.
+    const ribbon = (rows, material, component, stockArea = 0) => {
+      const coordinates = [], indices = [];
+      rows.forEach(([x1, x2, y, z], i) => {
+        coordinates.push(x1, y, sign * z, x2, y, sign * z);
+        if (i > 0) {
+          const k = i * 2;
+          indices.push(k - 2, k - 1, k, k - 1, k + 1, k);
+        }
+      });
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(coordinates, 3));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      const mesh = add(piece, geometry, material, 'skins');
+      Object.assign(mesh.userData, { component, stockAreaM2: stockArea });
+      return mesh;
+    };
+    const halfChord = fin.rootChord / 2;
+    const middleRadius = fuselageRadius - panelDepth / 2;
+    const innerRadius = fuselageRadius - panelDepth;
+    const lateral = (y, radius) => Math.sqrt(radius ** 2 - y ** 2) - middleRadius;
+    const rootZ = lateral(rootHalfSpacing, fuselageRadius);
+    const tipZ = rootZ + fin.span;
+    const tipFront = halfChord - fin.tipChord;
+    const halfSkin = fin.skin / 2;
+    const skinArea = (fin.rootChord + fin.tipChord) / 2 * Math.hypot(fin.span, fin.rootGap / 2);
+    // Both sheets touch on the inside at the tip, leaving a physical edge of 4 mm.
+    for (const face of [1, -1]) {
+      for (const offset of [-halfSkin, halfSkin]) {
+        const rootY = face * (rootHalfSpacing + offset);
+        const tipY = face * (halfSkin + offset);
+        ribbon([[-halfChord, halfChord, rootY, rootZ], [tipFront, halfChord, tipY, tipZ]],
+          red, 'fin-skin', offset > 0 ? skinArea : 0);
+      }
+      const y = face * rootHalfSpacing;
+      for (const start of fin.tabStarts) {
+        const left = start - halfChord;
+        const right = left + fin.tabWidth;
+        // Centerline goes straight across the empty door, then follows its inner skin.
+        const returnRadius = innerRadius - halfSkin;
+        const turnZ = lateral(y, returnRadius);
+        const returnLength = fin.tabLength - (rootZ - turnZ);
+        const theta = Math.asin(y / returnRadius);
+        const returnStation = (length, radius, edge1 = left, edge2 = right) => {
+          const angle = theta + face * length / returnRadius;
+          return [edge1, edge2, radius * Math.sin(angle), radius * Math.cos(angle) - middleRadius];
+        };
+        const stations = [[left, right, y, rootZ]];
+        for (let i = 0; i <= 8; i++) stations.push(returnStation(returnLength * i / 8, returnRadius));
+        ribbon(stations, red, 'fin-tab', fin.tabWidth * fin.tabLength);
+        // A strip bridges the end of the return and the surrounding skin.
+        const adhesiveRadius = innerRadius - fin.skin - .0004;
+        ribbon([returnStation(returnLength - .014, adhesiveRadius, left - .012, right + .012),
+                returnStation(returnLength + .014, adhesiveRadius, left - .012, right + .012)],
+               tape, 'fin-tab-tape');
+      }
+    }
+    // Tape closes the two tapered sides. Its mass is part of the finishing allowance.
+    for (const [xAtRoot, xAtTip] of [[-halfChord, tipFront], [halfChord, halfChord]]) {
+      const geometry = new THREE.BufferGeometry();
+      const outerRoot = rootHalfSpacing + halfSkin;
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute([
+        xAtRoot, outerRoot, sign * rootZ, xAtRoot, -outerRoot, sign * rootZ,
+        xAtTip, fin.skin, sign * tipZ, xAtTip, -fin.skin, sign * tipZ,
+      ], 3));
+      geometry.setIndex([0, 1, 2, 1, 3, 2]);
+      geometry.computeVertexNormals();
+      Object.assign(add(piece, geometry, redTape, 'skins').userData, { component: 'fin-seam', stockAreaM2: 0 });
+    }
+    ribbon([[tipFront, halfChord, fin.skin, tipZ], [tipFront, halfChord, -fin.skin, tipZ]], redTape, 'fin-tip');
+  }
   function buildDoor(piece, sign, tail) {
     const outer = roundedRect(-.35, 0, .70, 1.10, .115);
     const circular = windowShape === 'circular' || windowShape === 'circle';
@@ -398,7 +500,7 @@ export function buildShip(THREE, options = {}) {
       const radius = middleRadius + z;
       return v(x, radius * Math.sin(angle), sign * (radius * Math.cos(angle) - middleRadius));
     };
-    shellPanel(piece, outer, hole, mapping, panelDepth, white);
+    shellPanel(piece, outer, hole, mapping, panelDepth, white, tail);
     for (const x of [-.29, .29]) {
       tube(piece, Array.from({ length: 37 }, (_, i) => mapping(x, .10 + .90 * i / 36, 0)), .008);
     }
@@ -427,41 +529,7 @@ export function buildShip(THREE, options = {}) {
       piece.carrier.apertureClearanceNominalM = .055 - piece.carrier.cuffLiftM;
       piece.carrier.apertureClearanceM = apertureBox.min.y - supportBox.max.y;
     }
-    if (tail) {
-      const shape = new THREE.Shape();
-      shape.moveTo(-.35, 0);
-      shape.lineTo(.35, 0);
-      shape.lineTo(.55, .70);
-      shape.lineTo(.15, .70);
-      shape.closePath();
-      const top = (x, s) => v(x, -.015 + s * .045, sign * (.025 + s));
-      const lower = (x, s) => v(x, -.021 + s * .045, sign * (.025 + s));
-      surface(piece, shape, top, red);
-      surface(piece, shape, lower, red);
-      strip(piece, shape.getPoints(), top, lower, red);
-      // Two thin aluminum straps fit inside the 6 mm fin sandwich.
-      for (const [rootX, tipX] of [[-.24, .20], [.24, .50]]) {
-        const a = top(rootX, 0).add(v(0, -.003, 0));
-        const b = top(tipX, .70).add(v(0, -.003, 0));
-        const delta = b.clone().sub(a);
-        const mesh = add(piece, new THREE.BoxGeometry(.015, .002, delta.length()), metal);
-        mesh.position.copy(a).addScaledVector(delta, .5);
-        mesh.quaternion.setFromUnitVectors(v(0, 0, 1), delta.clone().normalize());
-        Object.assign(mesh.userData, { component: 'fin-spar', profile: 'flat', lengthM: delta.length(), sectionAreaM2: .015 * .002 });
-      }
-      // Two light root brackets tie the fin skin into the door frame.
-      for (const [rootX, tipX] of [[-.24, .20], [.24, .50]]) {
-        const s = .04, t = s / .70;
-        const node = top(rootX + (tipX - rootX) * t, s).add(v(0, -.003, 0));
-        bar(piece, mapping(rootX, .37, 0), node, .008);
-        const plate = add(piece, new THREE.BoxGeometry(.05, .002, .07), metal);
-        plate.position.copy(node);
-        // Plates/fasteners are included in the explicit joint mass allowance.
-        plate.userData.role = 'joint-allowance';
-        plate.userData.component = 'fin-root-plate';
-        plate.userData.attachmentNode = node.toArray();
-      }
-    }
+    if (tail) buildFin(piece, sign);
   }
   for (const sign of [-1, 1]) {
     const side = sign < 0 ? 'izquierda' : 'derecha';
@@ -475,8 +543,8 @@ export function buildShip(THREE, options = {}) {
   for (const sign of [-1, 1]) {
     const side = sign < 0 ? 'izquierda' : 'derecha';
     const piece = newPiece('aleron-' + side, 'Compuerta y alerón ' + side,
-      [1.58, .95, sign * .67], { alto: 1.10, ancho: .70, espesor: panelDepth, salidaAleron: .70, raizAleron: .70, puntaAleron: .40 },
-      'Compuerta curva, cerrada y hueca de 110 × 70 × 3,5 cm y alerón rojo trapezoidal. Salida 70 cm, raíz 70 cm y extremo 40 cm. Apoyo de medio antebrazo y empuñadura tipo escudo, con respaldo para la otra mano. El portador mira hacia la nariz y lleva el panel al costado.', .55);
+      [1.58, .95, sign * .67], { alto: 1.10, ancho: .70, espesor: panelDepth, salidaAleron: fin.span, raizAleron: fin.rootChord, puntaAleron: fin.tipChord, luzRaiz: fin.rootGap },
+      'Compuerta curva, cerrada y hueca de 110 × 70 × 3,5 cm y alerón rojo trapezoidal. Sale 70 cm al costado. La raíz mide 60 cm y el extremo, 30 cm. Las dos caras dejan 5 cm de luz en la raíz, se juntan en la punta y se fijan con cuatro pestañas encintadas por dentro. Apoyo de medio antebrazo y empuñadura tipo escudo, con respaldo para la otra mano. El portador mira hacia la nariz y lleva el panel al costado.', .55);
     piece.sideSign = sign;
     buildDoor(piece, sign, true);
   }
@@ -506,8 +574,8 @@ export function buildShip(THREE, options = {}) {
     structure: 'Aluminio 6063 tubular de pared 1 mm; agarres fijados al bastidor. Diámetros y fijaciones propuestos para prototipo, pendientes de comprobación con el constructor.',
     nose: { length: 1.70, height: .90, proposedWidth: 1.00, earLength: .70, earThickness: panelDepth, earOuterRadius: .50, earLift: .10, earEndClearance: .558 },
     doors: { height: 1.10, width: .70, thickness: panelDepth, outerRadius: fuselageRadius, outerSag: fuselageRadius - Math.sqrt(fuselageRadius ** 2 - .55 ** 2) },
-    fins: { span: .70, rootChord: .70, tipChord: .40 },
-    decisions: ['Las orejas y las cuatro compuertas tienen 3,5 cm de espesor exterior total en sus paneles curvos por la última medida indicada.', 'El ancho exterior de nariz de 1 m es una propuesta de estudio.', 'Las compuertas con alerones tienen pieles cerradas por indicación del usuario.', 'El acristalamiento de las ventanas se puede quitar para dejar el hueco abierto.'],
+    fins: { ...fin, tipGap: 0, tabsPerFin: 4 },
+    decisions: ['Las orejas y las cuatro compuertas tienen 3,5 cm de espesor exterior total en sus paneles curvos por la última medida indicada.', 'El ancho exterior de nariz de 1 m es una propuesta de estudio.', 'Las compuertas de cola llevan cuatro pasos estrechos para las pestañas de su alerón.', 'El acristalamiento de las ventanas se puede quitar para dejar el hueco abierto.'],
   };
   return { pieces, setWindowShape, setGlazing, specs };
 }

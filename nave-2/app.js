@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from './TransformControls.js';
-import { buildShip } from './model.js?v=N20-3';
-import { estimateShip } from './materiales.js?v=N20-3';
+import { buildShip } from './model.js?v=N20-4';
+import { estimateShip } from './materiales.js?v=N20-4';
 
 const $ = (selector) => document.querySelector(selector);
 const host = $('#viewport');
@@ -139,7 +139,7 @@ async function showCarrier(visible) {
   }
   $('#carrier-status').textContent = 'Preparando al portador…';
   try {
-    if (!carrierPromise) carrierPromise = import('./postura.js?v=N20-3')
+    if (!carrierPromise) carrierPromise = import('./postura.js?v=N20-4')
       .then(({ createCarrierStudy }) => createCarrierStudy(THREE, pieces, invalidate))
       .then(study => { carrierStudy = study; scene.add(study.root); return study; })
       .catch(error => { carrierPromise = null; throw error; });
@@ -220,7 +220,7 @@ function select(index) {
   $('#piece-name').textContent = piece.name;
   $('#piece-dimensions').textContent = selected === 0
     ? '170 × 90 × 100 cm · orejas de 70 cm'
-    : selected > 2 ? '110 × 70 × 3,5 cm · alerón de 70 cm' : '110 × 70 × 3,5 cm';
+    : selected > 2 ? '110 × 70 × 3,5 cm · alerón de 60 a 30 cm · salida 70 cm' : '110 × 70 × 3,5 cm';
   $('#piece-description').textContent = piece.description || 'Apoyos de carga unidos al bastidor para un portador.';
   document.querySelectorAll('[data-piece]').forEach((button, i) => button.setAttribute('aria-pressed', String(i === selected)));
   labels.forEach((label, i) => label.classList.toggle('selected', i === selected));

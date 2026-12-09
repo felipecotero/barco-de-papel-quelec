@@ -24,14 +24,14 @@ export function meshArea(mesh) {
 function stockDiameter(d) { return tubeDiameters.find(n => n >= d - .00001) || d; }
 export function estimateShip(pieces, glazing = true) {
   const result = pieces.map((piece, i) => {
-    let ppArea = 0, fabricArea = 0, glazingArea = 0, flatLength = 0, flatMass = 0, plateVolume = 0;
+    let ppArea = 0, fabricArea = 0, glazingArea = 0, plateVolume = 0;
     const tubes = new Map();
     const addTube = (diameter, length) => {
       const d = stockDiameter(diameter);
       tubes.set(d, (tubes.get(d) || 0) + length);
     };
     for (const mesh of piece.skins) {
-      const area = meshArea(mesh);
+      const area = mesh.userData.stockAreaM2 ?? meshArea(mesh);
       if (mesh.userData.materialClass === 'ripstop') fabricArea += area;
       else ppArea += area;
     }
@@ -43,9 +43,6 @@ export function estimateShip(pieces, glazing = true) {
         plateVolume += d.materialVolumeM3;
       } else if (d.profile === 'flat' && d.component === 'forearm-cuff') {
         plateVolume += d.lengthM * d.sectionAreaM2;
-      } else if (d.profile === 'flat') {
-        flatLength += d.lengthM;
-        flatMass += d.lengthM * d.sectionAreaM2 * MATERIALS.aluminum.kgM3;
       } else if (d.role === 'carrier-grip') {
         addTube(d.coreOuterDiameterM, d.lengthM);
       } else if (d.role === 'structure' && Number.isFinite(d.lengthM)) {
@@ -57,7 +54,6 @@ export function estimateShip(pieces, glazing = true) {
       { id: 'pp', label: 'Dos pieles de PP y remates', quantity: ppArea, unit: 'm²', mass: ppArea * MATERIALS.pp.kgM2 },
       ...(fabricArea ? [{ id: 'fabric', label: 'Funda roja de ripstop por gajos', quantity: fabricArea, unit: 'm²', mass: fabricArea * MATERIALS.fabric.kgM2 }] : []),
       ...tubeItems.map(t => ({ id: 'tube-' + t.diameter, label: 'Aluminio Ø' + Math.round(t.diameter * 1000) + ' × 1 mm', quantity: t.length, unit: 'm', mass: t.mass })),
-      ...(flatLength ? [{ id: 'spar', label: 'Largueros de alerón · pletina 15 × 2 mm', quantity: flatLength, unit: 'm', mass: flatMass }] : []),
       ...(plateVolume ? [{ id: 'cradle', label: 'Abrazadera y apoyos de aluminio', quantity: plateVolume * 1e6, unit: 'cm³', mass: plateVolume * MATERIALS.aluminum.kgM3 }] : []),
       ...(glazingArea ? [{ id: 'glazing', label: 'Ventana A-PET de 0,5 mm', quantity: glazingArea, unit: 'm²', mass: glazingArea * MATERIALS.glazing.kgM2 }] : []),
       // Allowances are stated mass budgets, not invented foam/paint densities.
