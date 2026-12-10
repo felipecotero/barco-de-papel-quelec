@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from './TransformControls.js';
-import { buildShip } from './model.js?v=N20-4';
-import { estimateShip } from './materiales.js?v=N20-4';
+import { buildShip } from './model.js?v=N20-5';
+import { estimateShip } from './materiales.js?v=N20-5';
 
 const $ = (selector) => document.querySelector(selector);
 const host = $('#viewport');
@@ -49,7 +49,16 @@ grid.material.transparent = true;
 grid.material.opacity = .3;
 scene.add(grid);
 
-const ship = buildShip(THREE);
+const initialQuery = new URLSearchParams(location.search);
+const storageKey = 'quelec-nave2-N20-1';
+let saved;
+try {
+  saved = JSON.parse(localStorage.getItem(storageKey));
+} catch { /* Los parámetros del enlace funcionan igualmente sin almacenamiento. */ }
+const explicitSpan = Number(initialQuery.get('aleron'));
+const rememberedSpan = initialQuery.get('rev') === 'N20-4' ? 70 : saved?.finSpanCm;
+const initialSpan = [45, 70].includes(explicitSpan) ? explicitSpan : rememberedSpan;
+const ship = buildShip(THREE, { finSpan: initialSpan === 45 ? .45 : .70 });
 const pieces = ship.pieces;
 for (const piece of pieces) {
   scene.add(piece.group);
@@ -76,7 +85,6 @@ let windowShape = 'rounded';
 let dragStart = null;
 let pointerStart = null;
 const undo = [];
-const storageKey = 'quelec-nave2-N20-1';
 const labels = [];
 let massEstimate = estimateShip(pieces, true);
 let carrierStudy = null, carrierPromise = null, carrierShown = false;
@@ -139,7 +147,7 @@ async function showCarrier(visible) {
   }
   $('#carrier-status').textContent = 'Preparando al portador…';
   try {
-    if (!carrierPromise) carrierPromise = import('./postura.js?v=N20-4')
+    if (!carrierPromise) carrierPromise = import('./postura.js?v=N20-5')
       .then(({ createCarrierStudy }) => createCarrierStudy(THREE, pieces, invalidate))
       .then(study => { carrierStudy = study; scene.add(study.root); return study; })
       .catch(error => { carrierPromise = null; throw error; });
@@ -196,7 +204,7 @@ function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify({
       poses: snapshot(), selected, windowShape, glazing: $('#glazing').checked,
-      transparency: transparency.getState().value, holdMode,
+      transparency: transparency.getState().value, holdMode, finSpanCm: Math.round(ship.specs.fins.span * 100),
     }));
   } catch { /* El visor sigue funcionando cuando el navegador limita el almacenamiento. */ }
 }
@@ -214,14 +222,18 @@ function updateVisibility() {
   $('#isolate').setAttribute('aria-pressed', String(isolated));
   invalidate();
 }
-function select(index) {
-  selected = index;
+function updatePieceDescription() {
   const piece = pieces[selected];
   $('#piece-name').textContent = piece.name;
   $('#piece-dimensions').textContent = selected === 0
     ? '170 × 90 × 100 cm · orejas de 70 cm'
-    : selected > 2 ? '110 × 70 × 3,5 cm · alerón de 60 a 30 cm · salida 70 cm' : '110 × 70 × 3,5 cm';
+    : selected > 2 ? `110 × 70 × 3,5 cm · alerón de 60 a 30 cm · salida ${Math.round(piece.dimensions.salidaAleron * 100)} cm` : '110 × 70 × 3,5 cm';
   $('#piece-description').textContent = piece.description || 'Apoyos de carga unidos al bastidor para un portador.';
+}
+function select(index) {
+  selected = index;
+  const piece = pieces[selected];
+  updatePieceDescription();
   document.querySelectorAll('[data-piece]').forEach((button, i) => button.setAttribute('aria-pressed', String(i === selected)));
   labels.forEach((label, i) => label.classList.toggle('selected', i === selected));
   if (mode !== 'camera') gizmo.attach(piece.group);
@@ -267,6 +279,28 @@ function fit(direction = new THREE.Vector3(-1, .65, 1)) {
   camera.position.copy(center).add(direction.normalize().multiplyScalar(distance));
   controls.update();
   invalidate();
+}
+function updateFinChoices() {
+  const cm = String(Math.round(ship.specs.fins.span * 100));
+  document.querySelectorAll('[data-fin-span]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.finSpan === cm));
+  });
+  document.querySelectorAll('[data-fin-downloads]').forEach(group => {
+    group.hidden = group.dataset.finDownloads !== cm;
+  });
+}
+function setFinSpan(cm) {
+  if (![45, 70].includes(cm)) return;
+  ship.setFinSpan(cm / 100);
+  updateFinChoices();
+  updatePieceDescription();
+  updateMaterials(true);
+  transparency.refresh();
+  const url = new URL(location.href);
+  url.searchParams.set('aleron', cm);
+  history.replaceState(history.state, '', url);
+  invalidate();
+  save();
 }
 function setWindows(shape) {
   windowShape = shape;
@@ -314,6 +348,9 @@ gizmo.addEventListener('change', invalidate);
 controls.addEventListener('change', invalidate);
 
 document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => setMode(button.dataset.mode)));
+document.querySelectorAll('[data-fin-span]').forEach(button => {
+  button.addEventListener('click', () => setFinSpan(Number(button.dataset.finSpan)));
+});
 document.querySelectorAll('[data-window]').forEach((button) => button.addEventListener('click', () => setWindows(button.dataset.window)));
 $('#glazing').addEventListener('change', () => {
   ship.setGlazing($('#glazing').checked);
@@ -460,7 +497,6 @@ new ResizeObserver(() => {
   invalidate();
 }).observe(host);
 try {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
   if (saved && isPose(saved.poses)) {
     // Raise only the former default carry height; preserve custom placements.
     if (Math.abs(saved.poses[0].position[1] - .90) < .0001) saved.poses[0].position[1] = pieces[0].home.position[1];
@@ -474,7 +510,7 @@ try {
   }
 } catch { /* Conservar la disposición inicial si no hay una sesión válida. */ }
 updateMaterials(true);
-const initialQuery = new URLSearchParams(location.search);
+updateFinChoices();
 const queryPiece = pieces.findIndex(piece => piece.id === initialQuery.get('pieza'));
 if (queryPiece >= 0) selected = queryPiece;
 if (initialQuery.get('postura') === 'escudo') setHoldMode('shield');
@@ -491,6 +527,6 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   needsFrame = false;
 });
-window.nave2 = { ship, pieces, camera, renderer, controls, gizmo, transparency, select, setMode, setWindows, snapshot, showCarrier, setHoldMode, get massEstimate() { return massEstimate; }, get carrierStudy() { return carrierStudy; } };
+window.nave2 = { ship, pieces, camera, renderer, controls, gizmo, transparency, select, setMode, setFinSpan, setWindows, snapshot, showCarrier, setHoldMode, get massEstimate() { return massEstimate; }, get carrierStudy() { return carrierStudy; } };
 
 if (['escudo', 'dos-manos'].includes(initialQuery.get('postura'))) $('#carrier-view').click();

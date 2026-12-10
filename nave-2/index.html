@@ -8,7 +8,7 @@
 <meta name="description" content="Cinco secciones independientes de la nave de Quelec. Mueve y gira cada pieza, compara ventanas y descubre su bastidor y sus apoyos interiores de carga.">
 <link rel="icon" href="../assets/logo-grulla.svg">
 <link rel="stylesheet" href="../shared/brand.css">
-<link rel="stylesheet" href="style.css?v=N20-4">
+<link rel="stylesheet" href="style.css?v=N20-5">
 <script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/controls/OrbitControls.js":"../vendor/OrbitControls.js"}}</script>
 <script src="../shared/surface-transparency.js"></script>
 </head>
@@ -61,11 +61,26 @@
     </details>
   </section>
   <section class="panel" id="alerones">
-    <h2>Planos de los alerones</h2>
-    <p>Un alerón por compuerta de cola. Las cuatro caras con sus pestañas caben en un retal de 184 × 92 cm de una lámina de 150 × 200 cm.</p>
-    <p><a href="downloads/Nave-2-Alerones-Corte-Carta.pdf" download>Descargar el plano de corte y la distribución en lámina · PDF Carta</a></p>
-    <p><a href="downloads/Nave-2-Alerones-Armado-Carta.pdf" download>Descargar la guía de armado y fijación · PDF Carta</a></p>
-    <p><a href="downloads/Nave-2-Alerones-Plantilla-1a1.pdf" download>Descargar la plantilla de corte a tamaño real · PDF 200 × 150 cm</a></p>
+    <h2>Alerones de cola</h2>
+    <p>Elige la envergadura de cada alerón, medida desde el fuselaje hasta el borde exterior.</p>
+    <div class="choice" role="group" aria-label="Envergadura por alerón">
+      <button type="button" data-fin-span="70" aria-pressed="true" aria-controls="fin-plans-70">70 cm · Principal</button>
+      <button type="button" data-fin-span="45" aria-pressed="false" aria-controls="fin-plans-45">45 cm · Alternativa</button>
+    </div>
+    <section id="fin-plans-70" data-fin-downloads="70" aria-label="Planos para 70 cm">
+      <h3>Descargar planos · 70 cm por alerón</h3>
+      <p>Para los dos alerones, las cuatro caras con sus ocho pestañas caben en un retal de 184 × 92 cm de Cartón Plast de 2 mm.</p>
+      <p><a href="downloads/Nave-2-Alerones-Corte-Carta.pdf" download>Corte y distribución en lámina · PDF Carta</a></p>
+      <p><a href="downloads/Nave-2-Alerones-Armado-Carta.pdf" download>Armado y fijación · PDF Carta</a></p>
+      <p><a href="downloads/Nave-2-Alerones-Plantilla-1a1.pdf" download>Plantilla a tamaño real · PDF 200 × 150 cm</a></p>
+    </section>
+    <section id="fin-plans-45" data-fin-downloads="45" aria-label="Planos para 45 cm">
+      <h3>Descargar planos · 45 cm por alerón</h3>
+      <p>Para los dos alerones, las cuatro caras con sus ocho pestañas caben en un retal de 92 × 133 cm de Cartón Plast de 2 mm. Los canales van paralelos al lado de 133 cm.</p>
+      <p><a href="downloads/Nave-2-Alerones-45cm-Corte-Carta.pdf" download>Corte y distribución en lámina · PDF Carta</a></p>
+      <p><a href="downloads/Nave-2-Alerones-45cm-Armado-Carta.pdf" download>Armado y fijación · PDF Carta</a></p>
+      <p><a href="downloads/Nave-2-Alerones-45cm-Plantilla-1a1.pdf" download>Plantilla a tamaño real · PDF 200 × 150 cm</a></p>
+    </section>
     <p class="small">Ensaya la unión en un retal del mismo material y comprueba el bamboleo y la adherencia con la compuerta en movimiento antes de usarla en escena.</p>
   </section>
   <section class="panel" id="carrier-panel">
@@ -111,12 +126,12 @@
     <summary>Medidas y construcción de estudio</summary>
     <p>Nariz roja redondeada de 170 cm de largo. Las orejas blancas curvas de 70 cm suben 10 cm y dejan abiertos el espacio superior y el inferior. La altura exterior del conjunto queda en 90 cm. El ancho exterior de 100 cm toma como referencia la nave anterior.</p>
     <p>Las cuatro compuertas miden 110 × 70 cm, con 3,5 cm de espesor exterior total. Las orejas de la nariz tienen el mismo espesor. Todas siguen una curva de fuselaje, y los agarres sobresalen hacia el portador.</p>
-    <p>Cada alerón rojo sobresale 70 cm. La raíz mide 60 cm, con 5 cm de luz interior. El extremo mide 30 cm y las dos pieles quedan en contacto.</p>
+    <p>La versión principal lleva alerones rojos de 70 cm de envergadura por lado. La alternativa reduce la envergadura a 45 cm por lado. La raíz mide 60 cm, con 5 cm de luz interior. El extremo mide 30 cm y las dos pieles quedan en contacto.</p>
     <p>La nariz tiene dos agarres interiores bajos. Su altura de transporte propuesta deja el borde superior de las orejas a 176 cm del suelo para un portador de referencia de 170 cm. Las cuatro compuertas tienen apoyo de antebrazo y empuñadura tipo escudo; la abrazadera se puede tomar también con la otra mano. El portador camina mirando hacia la nariz y lleva el paño a su costado. El montaje propuesto y su resistencia se verifican en prototipo.</p>
     <p>Las compuertas de cola llevan cuatro pasos estrechos para las pestañas de cada alerón. Los materiales y pesos se detallan en su apartado de estudio.</p>
   </details>
 </aside>
 </main>
-<script type="module" src="app.js?v=N20-4"></script>
+<script type="module" src="app.js?v=N20-5"></script>
 </body>
 </html>

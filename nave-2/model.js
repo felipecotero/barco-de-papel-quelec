@@ -12,8 +12,8 @@ export function buildShip(THREE, options = {}) {
   const panelDepth = .035;
   const fuselageRadius = 1.10;
   const fin = {
-    rootChord: .60, tipChord: .30, span: .70, rootGap: .050, skin: .002,
-    tabWidth: .10, tabLength: .10, tabStarts: [.10, .40], mountingHeight: .55,
+    rootChord: .60, tipChord: .30, span: options.finSpan === .45 ? .45 : .70, rootGap: .050, skin: .002,
+    tabWidth: .10, tabLength: .10, tabStarts: [.10, .40], mountingHeight: .55, tipGap: 0, tabsPerFin: 4,
   };
   const rootHalfSpacing = (fin.rootGap + fin.skin) / 2;
   const tape = new THREE.MeshStandardMaterial({ color: '#c6a671', roughness: .83, side: THREE.DoubleSide });
@@ -544,9 +544,24 @@ export function buildShip(THREE, options = {}) {
     const side = sign < 0 ? 'izquierda' : 'derecha';
     const piece = newPiece('aleron-' + side, 'Compuerta y alerón ' + side,
       [1.58, .95, sign * .67], { alto: 1.10, ancho: .70, espesor: panelDepth, salidaAleron: fin.span, raizAleron: fin.rootChord, puntaAleron: fin.tipChord, luzRaiz: fin.rootGap },
-      'Compuerta curva, cerrada y hueca de 110 × 70 × 3,5 cm y alerón rojo trapezoidal. Sale 70 cm al costado. La raíz mide 60 cm y el extremo, 30 cm. Las dos caras dejan 5 cm de luz en la raíz, se juntan en la punta y se fijan con cuatro pestañas encintadas por dentro. Apoyo de medio antebrazo y empuñadura tipo escudo, con respaldo para la otra mano. El portador mira hacia la nariz y lleva el panel al costado.', .55);
+      'Compuerta curva, cerrada y hueca de 110 × 70 × 3,5 cm y alerón rojo trapezoidal. La raíz mide 60 cm y el extremo, 30 cm. Las dos caras dejan 5 cm de luz en la raíz, se juntan en la punta y se fijan con cuatro pestañas encintadas por dentro. Apoyo de medio antebrazo y empuñadura tipo escudo, con respaldo para la otra mano. El portador mira hacia la nariz y lleva el panel al costado.', .55);
     piece.sideSign = sign;
     buildDoor(piece, sign, true);
+  }
+  function setFinSpan(metres) {
+    if (![.45, .70].includes(metres) || fin.span === metres) return;
+    fin.span = metres;
+    for (const piece of pieces.filter(p => p.dimensions.salidaAleron !== undefined)) {
+      const meshes = piece.skins.filter(mesh => mesh.userData.component?.startsWith('fin-'));
+      const oldFin = new Set(meshes);
+      piece.skins = piece.skins.filter(mesh => !oldFin.has(mesh));
+      for (const mesh of meshes) {
+        piece.group.remove(mesh);
+        mesh.geometry.dispose();
+      }
+      piece.dimensions.salidaAleron = metres;
+      buildFin(piece, piece.sideSign);
+    }
   }
   function setWindowShape(shape) {
     windowShape = shape;
@@ -574,8 +589,8 @@ export function buildShip(THREE, options = {}) {
     structure: 'Aluminio 6063 tubular de pared 1 mm; agarres fijados al bastidor. Diámetros y fijaciones propuestos para prototipo, pendientes de comprobación con el constructor.',
     nose: { length: 1.70, height: .90, proposedWidth: 1.00, earLength: .70, earThickness: panelDepth, earOuterRadius: .50, earLift: .10, earEndClearance: .558 },
     doors: { height: 1.10, width: .70, thickness: panelDepth, outerRadius: fuselageRadius, outerSag: fuselageRadius - Math.sqrt(fuselageRadius ** 2 - .55 ** 2) },
-    fins: { ...fin, tipGap: 0, tabsPerFin: 4 },
+    fins: fin,
     decisions: ['Las orejas y las cuatro compuertas tienen 3,5 cm de espesor exterior total en sus paneles curvos por la última medida indicada.', 'El ancho exterior de nariz de 1 m es una propuesta de estudio.', 'Las compuertas de cola llevan cuatro pasos estrechos para las pestañas de su alerón.', 'El acristalamiento de las ventanas se puede quitar para dejar el hueco abierto.'],
   };
-  return { pieces, setWindowShape, setGlazing, specs };
+  return { pieces, setFinSpan, setWindowShape, setGlazing, specs };
 }
