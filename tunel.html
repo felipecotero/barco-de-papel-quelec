@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El túnel de la evolución de la utilería · Quelec</title>
+<meta name="theme-color" content="#030a18">
+<meta name="description" content="Avanza por el taller de Quelec en tres dimensiones. Del pliegue de papel a la plaza de la Santa María.">
+<meta property="og:image" content="https://felipecotero.github.io/barco-de-papel-quelec/del-taller-a-la-plaza/media/321.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 50'%3E%3Cpath fill='%23efbf72' d='M0 30 21 27 13 2 30 25 45 10 41 25 50 22 56 29 48 28 30 45Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="bitacora-media/pasaje.css">
+</head>
+<body>
+<main id="viaje">
+<canvas id="espacio" aria-label="Recorrido tridimensional. Arrastra para mirar, pulsa un registro para ampliarlo o usa las flechas para avanzar y volver." tabindex="0"></canvas>
+<div id="simple" hidden></div>
+<div id="velo"></div>
+<header>
+<a class="brand" href="bitacora.html#inicio" aria-label="Volver a la bitácora de Quelec">
+<svg viewBox="0 0 64 54" width="47" height="42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 24L21 46H45L62 24 32 34ZM14 28L31 7 52 28M31 7L32 34 45 46M3 50Q11 46 19 50T35 50T51 50T63 50M49 3V13M44 8H54"/></svg>
+<span><small>Quelec <b> / </b> El túnel del futuro</small>Evolución de la utilería</span></a>
+<div class="tools"><button id="center" title="Centrar la mirada" aria-label="Centrar la mirada" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg></button>
+<button id="map" aria-label="Mapa del túnel"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span>Mapa</span></button>
+<button id="help" aria-label="Cómo recorrer el túnel">?</button>
+</div>
+</header>
+<button id="arrow" aria-label="Avanzar por el túnel"><svg viewBox="0 0 62 36"><path d="M6 27L31 9 56 27 31 18Z"/></svg></button>
+<div id="loading"><div></div>Entrando al taller…</div>
+<div id="bottom">
+<div id="story" aria-live="polite" aria-atomic="true">
+<div class="eyebrow" id="phase"></div><h1 id="title"></h1>
+<p id="desc"></p>
+</div>
+<div class="nav">
+<button id="back" aria-label="Retroceder"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+<button id="look">Explorar</button>
+<button id="next">Avanzar <svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+</div>
+<div class="track"><span id="index">01</span><div id="steps"></div><span>13</span></div>
+</div>
+<aside id="hint">Arrastra para mirar · Toca una imagen para abrirla</aside>
+</main>
+<dialog id="reader" aria-labelledby="heading"><div id="paper"><button id="close" aria-label="Cerrar">×</button><div id="body"></div></div></dialog>
+<noscript>Activa JavaScript para recorrer el túnel. <a href="bitacora.html">Volver a la bitácora</a></noscript>
+<script src="bitacora-media/guia.js"></script>
+</body></html>
