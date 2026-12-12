@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from './TransformControls.js';
-import { buildShip } from './model.js?v=N20-5';
-import { estimateShip } from './materiales.js?v=N20-5';
+import { buildShip } from './model.js?v=N20-7';
+import { estimateShip } from './materiales.js?v=N20-7';
+import { createStudio } from './personalizar.js?v=N20-7';
 
 const $ = (selector) => document.querySelector(selector);
 const host = $('#viewport');
@@ -44,6 +45,7 @@ floor.position.y = -.006;
 floor.receiveShadow = true;
 scene.add(floor);
 const grid = new THREE.GridHelper(14, 28, '#49616e', '#314954');
+const studioFloor = new THREE.ShadowMaterial({ opacity: .22 });
 grid.position.y = -.004;
 grid.material.transparent = true;
 grid.material.opacity = .3;
@@ -81,9 +83,9 @@ let selected = 0;
 let mode = 'camera';
 let isolated = false;
 let showLabels = true;
-let windowShape = 'rounded';
 let dragStart = null;
 let pointerStart = null;
+let studio, priorView, beforeNoseDetail;
 const undo = [];
 const labels = [];
 let massEstimate = estimateShip(pieces, true);
@@ -119,15 +121,15 @@ function updateCarrierDetails() {
   const c = pieces[selected].carrier;
   $('#hold-options').hidden = selected === 0;
   $('#carrier-intro').textContent = selected === 0
-    ? 'La nariz se lleva desde dentro, con la cabeza bajo el remate superior y una mano en cada agarre inferior de las orejas. El espacio central queda abierto arriba y abajo.'
+    ? 'El portador mira hacia la punta y toma las dos manijas en la base del cono, a las 3 y las 9. Una única platina une los extremos inferiores de la abertura.'
     : holdMode === 'shield'
       ? 'El antebrazo descansa en la abrazadera acolchada y su mano toma la empuñadura delantera. La otra mano queda libre. El portador mira hacia la nariz con el panel a su costado.'
       : 'La mano del lado del panel toma la empuñadura delantera y la otra sujeta el respaldo de la abrazadera. Permite jugar con la pieza conservando la mirada hacia adelante.';
   $('#carrier-measures').textContent = selected === 0
-    ? 'Asas inferiores a 105 cm del suelo · 27 cm de largo · 50 cm entre manos, en la altura de transporte propuesta.'
+    ? 'Manijas a ' + decimal(c.gripHeightWorldM * 100, 0) + ' cm del suelo · ' + decimal(c.gripLengthM * 100, 0) + ' cm de largo · ' + decimal(c.handSeparationM * 100, 0) + ' cm entre centros. Medidas de estudio.'
     : 'Puño a ' + decimal(c.gripHeightWorldM * 100, 0) + ' cm · brazalete a ' + decimal((c.cuffPosition[1] + pieces[selected].home.position[1]) * 100, 0) + ' cm. Separación de ' + decimal(c.cuffToHandDistanceM * 100, 1) + ' cm; ajustar al medio del antebrazo.';
   $('#carrier-caution').textContent = selected === 0
-    ? 'La altura de transporte propuesta deja el borde superior de las orejas a 176 cm del suelo. Ajustar y comprobar la holgura de la cabeza con su portador real.'
+    ? 'El borde superior de las orejas queda a 176 cm del suelo en la postura propuesta. Probar con el portador el alcance, la visibilidad y el espacio entre el cuerpo y la platina.'
     : (selected < 3 ? 'Los apoyos están bajo la ventana, dejando libre su hueco. ' : 'El apoyo se sitúa en la zona central del panel de cola. ') + 'La correa se libera sin herramientas. Comprobar ajuste, presión, equilibrio y recorrido con un prototipo.';
 }
 function setHoldMode(value) {
@@ -147,7 +149,7 @@ async function showCarrier(visible) {
   }
   $('#carrier-status').textContent = 'Preparando al portador…';
   try {
-    if (!carrierPromise) carrierPromise = import('./postura.js?v=N20-5')
+    if (!carrierPromise) carrierPromise = import('./postura.js?v=N20-7')
       .then(({ createCarrierStudy }) => createCarrierStudy(THREE, pieces, invalidate))
       .then(study => { carrierStudy = study; scene.add(study.root); return study; })
       .catch(error => { carrierPromise = null; throw error; });
@@ -201,10 +203,11 @@ function remember(poses = snapshot()) {
   $('#undo').disabled = false;
 }
 function save() {
+  if (priorView) return;
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      poses: snapshot(), selected, windowShape, glazing: $('#glazing').checked,
-      transparency: transparency.getState().value, holdMode, finSpanCm: Math.round(ship.specs.fins.span * 100),
+      poses: snapshot(), selected, windowShape:'round', glazing: $('#glazing').checked,
+      transparency: beforeNoseDetail?.opacity ?? transparency.getState().value, holdMode, finSpanCm: Math.round(ship.specs.fins.span * 100),
     }));
   } catch { /* El visor sigue funcionando cuando el navegador limita el almacenamiento. */ }
 }
@@ -220,10 +223,12 @@ function updateInputs() {
 function updateVisibility() {
   pieces.forEach((piece, i) => { piece.group.visible = !isolated || i === selected; });
   $('#isolate').setAttribute('aria-pressed', String(isolated));
+  $('#isolate').textContent = isolated ? 'Ver nave' : 'Aislar';
   invalidate();
 }
 function updatePieceDescription() {
   const piece = pieces[selected];
+  $('#nose-views').hidden = selected !== 0;
   $('#piece-name').textContent = piece.name;
   $('#piece-dimensions').textContent = selected === 0
     ? '170 × 90 × 100 cm · orejas de 70 cm'
@@ -231,6 +236,7 @@ function updatePieceDescription() {
   $('#piece-description').textContent = piece.description || 'Apoyos de carga unidos al bastidor para un portador.';
 }
 function select(index) {
+  if (index !== 0 && beforeNoseDetail) leaveNoseDetail();
   selected = index;
   const piece = pieces[selected];
   updatePieceDescription();
@@ -292,6 +298,7 @@ function updateFinChoices() {
 function setFinSpan(cm) {
   if (![45, 70].includes(cm)) return;
   ship.setFinSpan(cm / 100);
+  studio?.refresh();
   updateFinChoices();
   updatePieceDescription();
   updateMaterials(true);
@@ -299,15 +306,6 @@ function setFinSpan(cm) {
   const url = new URL(location.href);
   url.searchParams.set('aleron', cm);
   history.replaceState(history.state, '', url);
-  invalidate();
-  save();
-}
-function setWindows(shape) {
-  windowShape = shape;
-  ship.setWindowShape(shape === 'round' ? 'circular' : 'rounded');
-  document.querySelectorAll('[data-window]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.window === shape)));
-  transparency.refresh();
-  updateMaterials(true);
   invalidate();
   save();
 }
@@ -351,7 +349,6 @@ document.querySelectorAll('[data-mode]').forEach((button) => button.addEventList
 document.querySelectorAll('[data-fin-span]').forEach(button => {
   button.addEventListener('click', () => setFinSpan(Number(button.dataset.finSpan)));
 });
-document.querySelectorAll('[data-window]').forEach((button) => button.addEventListener('click', () => setWindows(button.dataset.window)));
 $('#glazing').addEventListener('change', () => {
   ship.setGlazing($('#glazing').checked);
   transparency.refresh();
@@ -369,9 +366,49 @@ $('#carrier-view').addEventListener('click', async () => {
   direction.applyQuaternion(piece.group.quaternion);
   fit(direction);
 });
-$('#isolate').addEventListener('click', () => { isolated = !isolated; updateVisibility(); });
+$('#isolate').addEventListener('click', () => {
+  if (beforeNoseDetail) { leaveNoseDetail(); return; }
+  isolated = !isolated;
+  updateVisibility();
+});
 $('#fit').addEventListener('click', () => fit());
 $('#top-view').addEventListener('click', () => fit(new THREE.Vector3(.001, 1, .001)));
+// Desde atrás se ve el aro completo. Desde delante la funda translúcida
+// permite comprobar ambas manos a la vez sin mover el bastidor.
+function leaveNoseDetail() {
+  const last = beforeNoseDetail;
+  beforeNoseDetail = null;
+  isolated = false;
+  updateVisibility();
+  transparency.setValue(last.opacity);
+  showCarrier(last.carrier);
+  setMode('camera');
+  fit();
+}
+function noseDetail(withCarrier) {
+  beforeNoseDetail ??= { opacity: transparency.getValue(), carrier: carrierShown };
+  const piece = pieces[0];
+  if (selected !== 0) select(0);
+  isolated = true;
+  updateVisibility();
+  setMode('camera');
+  showCarrier(withCarrier);
+  transparency.setValue(withCarrier ? 82 : 0);
+  piece.group.updateWorldMatrix(true, false);
+  const focus = new THREE.Vector3(withCarrier ? .28 : .15, .025, 0);
+  controls.target.copy(piece.group.localToWorld(focus));
+  const offset = withCarrier ? new THREE.Vector3(-2.18, .29, .88) : new THREE.Vector3(2.32, .16, .00001);
+  const aspect = host.clientWidth / Math.max(1, host.clientHeight);
+  offset.multiplyScalar(Math.max(1, 1.1 / aspect)).applyQuaternion(piece.group.quaternion);
+  camera.position.copy(controls.target).add(offset);
+  controls.update();
+  $('#hint').textContent = withCarrier
+    ? 'Portador de referencia de 1,70 m. Gira la vista para revisar las manos y la distancia a la platina.'
+    : 'Vista desde el portador hacia la punta. Las manijas quedan a las 3 y las 9. La platina une los extremos del aro por debajo.';
+  invalidate();
+}
+$('#nose-base').onclick = () => noseDetail(false);
+$('#nose-hands').onclick = () => noseDetail(true);
 $('#inside').addEventListener('click', () => {
   isolated = true;
   updateVisibility();
@@ -408,6 +445,7 @@ $('#reset-piece').addEventListener('click', () => {
   invalidate();
 });
 function arrange(separate) {
+  if (beforeNoseDetail) leaveNoseDetail();
   remember();
   apply(original);
   isolated = false;
@@ -447,6 +485,7 @@ document.querySelectorAll('[data-position],[data-rotation]').forEach((input) => 
   });
 });
 window.addEventListener('keydown', (event) => {
+  if (priorView) return;
   if (event.target.closest('input,select,textarea,summary') || event.altKey) return;
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
     event.preventDefault();
@@ -459,6 +498,7 @@ window.addEventListener('keydown', (event) => {
 const raycaster = new THREE.Raycaster();
 renderer.domElement.addEventListener('pointerdown', (event) => { pointerStart = [event.clientX, event.clientY]; });
 renderer.domElement.addEventListener('pointerup', (event) => {
+  if (priorView) return;
   if (!pointerStart || Math.hypot(event.clientX - pointerStart[0], event.clientY - pointerStart[1]) > 5 || gizmo.axis || gizmo.dragging) return;
   const rect = renderer.domElement.getBoundingClientRect();
   raycaster.setFromCamera(new THREE.Vector2(
@@ -493,7 +533,8 @@ new ResizeObserver(() => {
   camera.aspect = host.clientWidth / Math.max(host.clientHeight, 1);
   camera.updateProjectionMatrix();
   renderer.setSize(host.clientWidth, host.clientHeight, false);
-  if (shouldFit) fit(direction);
+  if (priorView) studio.resize();
+  else if (shouldFit) fit(direction);
   invalidate();
 }).observe(host);
 try {
@@ -501,7 +542,6 @@ try {
     // Raise only the former default carry height; preserve custom placements.
     if (Math.abs(saved.poses[0].position[1] - .90) < .0001) saved.poses[0].position[1] = pieces[0].home.position[1];
     apply(saved.poses);
-    if (['round', 'rounded'].includes(saved.windowShape)) setWindows(saved.windowShape);
     $('#glazing').checked = saved.glazing !== false;
     ship.setGlazing($('#glazing').checked);
     if (Number.isFinite(saved.transparency)) transparency.setValue(saved.transparency);
@@ -527,6 +567,50 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   needsFrame = false;
 });
-window.nave2 = { ship, pieces, camera, renderer, controls, gizmo, transparency, select, setMode, setFinSpan, setWindows, snapshot, showCarrier, setHoldMode, get massEstimate() { return massEstimate; }, get carrierStudy() { return carrierStudy; } };
+window.nave2 = { ship, pieces, camera, renderer, controls, gizmo, transparency, select, setMode, setFinSpan, snapshot, showCarrier, setHoldMode, get massEstimate() { return massEstimate; }, get carrierStudy() { return carrierStudy; } };
 
-if (['escudo', 'dos-manos'].includes(initialQuery.get('postura'))) $('#carrier-view').click();
+// Trabajar sobre la formación de referencia sin guardar esa postura sobre la del usuario.
+function enterStudio() {
+  priorView = {
+    poses: snapshot(), isolated, mode, carrierShown, opacity: transparency.getValue(),
+    target: controls.target.clone(), position: camera.position.clone(), scroll: window.scrollY,
+    floorMaterial: floor.material,
+  };
+  floor.material = studioFloor;
+  grid.visible = false;
+  pointerStart = null;
+  setMode('camera');
+  showCarrier(false);
+  transparency.setValue(0);
+  isolated = false;
+  updateVisibility();
+  apply(original);
+  scene.updateMatrixWorld(true);
+  window.scrollTo(0, 0);
+}
+function leaveStudio() {
+  const last = priorView;
+  floor.material = last.floorMaterial;
+  grid.visible = true;
+  apply(last.poses);
+  isolated = last.isolated;
+  updateVisibility();
+  showCarrier(last.carrierShown);
+  transparency.setValue(last.opacity);
+  setMode(last.mode);
+  camera.position.copy(last.position);
+  controls.target.copy(last.target);
+  controls.update();
+  priorView = null;
+  window.scrollTo(0, last.scroll);
+}
+studio = createStudio({
+  THREE, ship, camera, controls, host, canvas: renderer.domElement, invalidate,
+  enterStudio, leaveStudio,
+});
+if (initialQuery.get('personalizar') === '1') studio.open();
+else if (['base', 'manos'].includes(initialQuery.get('vista'))) {
+  // Esperar al primer encuadre del lienzo antes de ir al detalle.
+  requestAnimationFrame(() => requestAnimationFrame(() => noseDetail(initialQuery.get('vista') === 'manos')));
+}
+else if (['escudo', 'dos-manos'].includes(initialQuery.get('postura'))) $('#carrier-view').click();

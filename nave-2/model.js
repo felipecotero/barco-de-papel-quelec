@@ -7,7 +7,6 @@ export function buildShip(THREE, options = {}) {
   const metal = new THREE.MeshStandardMaterial({ color: '#c6a96f', metalness: .67, roughness: .36 });
   const grip = new THREE.MeshStandardMaterial({ color: '#364950', roughness: .94 });
   const glass = new THREE.MeshPhysicalMaterial({ color: '#add5de', roughness: .13, metalness: 0, transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false });
-  let windowShape = options.windowShape || 'rounded';
   let glazingOn = options.glazing !== false;
   const panelDepth = .035;
   const fuselageRadius = 1.10;
@@ -188,7 +187,8 @@ export function buildShip(THREE, options = {}) {
       }
       return skinShape;
     }
-    surface(piece, cutSkinSlots(depth / 2), front, material);
+    const exterior = surface(piece, cutSkinSlots(depth / 2), front, material);
+    exterior.userData.paintZone = tabSlots ? 'cola' : piece.windowDoor ? 'ventanas' : 'orejas';
     surface(piece, cutSkinSlots(-depth / 2), back, material);
     const rim = sampleBoundary(outer);
     strip(piece, rim, front, back, material);
@@ -333,15 +333,16 @@ export function buildShip(THREE, options = {}) {
   }
   const nose = newPiece('nariz', 'Nariz y dos orejas', [-1.15, 1.36, 0],
     { largo: 1.70, alto: .90, ancho: 1.00, oreja: .70, espesorOreja: panelDepth },
-    'Dos orejas curvas elevadas 10 cm, abiertas arriba y abajo, de 3,5 cm de espesor total. Dos agarres al bastidor. Ancho de 1 m propuesto.', .50);
-  const noseY = -.5;
-  const noseGripY = 1.05 - nose.home.position[1];
-  const noseLowerRailY = -.40;
+    'Dos orejas curvas de 3,5 cm de espesor, sin ventanas. La base del cono lleva dos manijas interiores a las 3 y las 9. Una sola platina une los dos extremos inferiores del aro. Ancho de 1 m propuesto.', .50);
+  // The opening is centred at local y = z = 0. Its final hoop is set back
+  // 20 mm from the textile edge, leaving room for the width of the plate.
+  const hoopStation = .98, archHalfAngle = .74 * Math.PI;
+  const handleLength = .18, handleDiameter = .034, handOffset = .32;
   const sectors = 44, rings = 30;
   const pts = [], indices = [];
   function nosePoint(t, a) {
     const r = .5 * Math.pow(Math.sin(Math.PI * .5 * t), .82);
-    return v(-.85 + t, .5 + r * Math.cos(a) + noseY, r * Math.sin(a));
+    return v(-.85 + t, r * Math.cos(a), r * Math.sin(a));
   }
   function innerNosePoint(t, a) {
     const point = nosePoint(t, a);
@@ -353,7 +354,7 @@ export function buildShip(THREE, options = {}) {
   }
   for (let j = 0; j <= rings; j++) {
     for (let k = 0; k <= sectors; k++) {
-      const p = nosePoint(j / rings, (-.74 + k / sectors * 1.48) * Math.PI);
+      const p = nosePoint(j / rings, (2 * k / sectors - 1) * archHalfAngle);
       pts.push(p.x, p.y, p.z);
     }
   }
@@ -365,57 +366,69 @@ export function buildShip(THREE, options = {}) {
   cone.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
   cone.setIndex(indices);
   cone.computeVertexNormals();
-  add(nose, cone, red, 'skins').userData.materialClass = 'ripstop';
-  for (const t of [.27, .57, .98]) {
-    tube(nose, Array.from({ length: 37 }, (_, k) => innerNosePoint(t, (-.74 + k / 36 * 1.48) * Math.PI)), .010);
+  const fabric = add(nose, cone, red, 'skins');
+  Object.assign(fabric.userData, { materialClass: 'ripstop', paintZone: 'nariz' });
+  for (const t of [.27, .57, hoopStation]) {
+    const hoop = tube(nose, Array.from({ length: 37 }, (_, k) => innerNosePoint(t, (2 * k / 36 - 1) * archHalfAngle)), .010);
+    if (t === hoopStation) hoop.userData.component = 'nose-base-hoop';
   }
   for (const a of [-.65, -.34, .34, .65]) {
-    tube(nose, Array.from({ length: 21 }, (_, j) => innerNosePoint(.04 + .94 * j / 20, a * Math.PI)), .008);
+    tube(nose, Array.from({ length: 21 }, (_, j) => innerNosePoint(.04 + (hoopStation - .04) * j / 20, a * Math.PI)), .008);
   }
+  const hoopEnd = innerNosePoint(hoopStation, archHalfAngle);
+  const hoopRadius = Math.hypot(hoopEnd.y, hoopEnd.z);
+  const plate = { lengthM: 2 * hoopEnd.z, widthM: .040, thicknessM: .003 };
+  const bridge = add(nose, new THREE.BoxGeometry(plate.widthM, plate.thicknessM, plate.lengthM), metal);
+  bridge.position.set(hoopEnd.x, hoopEnd.y, 0);
+  Object.assign(bridge.userData, {
+    component: 'nose-lower-plate', profile: 'plate', ...plate,
+    materialVolumeM3: plate.widthM * plate.thicknessM * plate.lengthM,
+  });
+  const hands = [];
   for (const sign of [-1, 1]) {
     const ear = roundedRect(.15, 0, .70, .80, .14);
-    const eye = circle(.505, .44, .185);
     const mapping = (x, y, z) => {
-      const angle = Math.asin(THREE.MathUtils.clamp((y + noseY + .10) / .5, -1, 1));
+      const angle = Math.asin(THREE.MathUtils.clamp((y - .40) / .5, -1, 1));
       const radius = .5 - panelDepth / 2 + z;
       return v(x, radius * Math.sin(angle), sign * radius * Math.cos(angle));
     };
-    shellPanel(nose, ear, eye, mapping, panelDepth, white);
-    const lowerA = v(-.15, noseLowerRailY, sign * .25);
-    const lowerB = v(.65, noseLowerRailY, sign * .25);
-    bar(nose, lowerA, lowerB, .012);
-    // The lower ear cross member carries both links into the perimeter frame.
-    bar(nose, mapping(.17, .08, 0), mapping(.83, .08, 0), .008);
-    bar(nose, mapping(.17, .08, 0), lowerA, .009);
-    bar(nose, mapping(.68, .08, 0), lowerB, .009);
-    // Grips sit near the ear's lower edge while the upper rim clears the head.
-    const start = v(.12, noseGripY, sign * .25);
-    const end = v(.39, noseGripY, sign * .25);
-    const handle = bar(nose, start, end, .017, grip);
-    handle.userData.component = 'padded-longitudinal-grip';
-    handle.userData.coreOuterDiameterM = .024;
-    handle.userData.proposedTubeWallM = .001;
-    bar(nose, start, v(.12, noseLowerRailY, sign * .25), .012);
-    bar(nose, end, v(.39, noseLowerRailY, sign * .25), .012);
+    shellPanel(nose, ear, null, mapping, panelDepth, white);
+    // Both grips are tangent to the base hoop at its horizontal diameter.
+    // Use the hoop points themselves for the two ends of each U-shaped handle.
+    const ends = [-1, 1].map(direction => {
+      const y = direction * handleLength / 2;
+      const anchor = innerNosePoint(hoopStation, sign * Math.acos(y / hoopRadius));
+      const end = v(anchor.x, y, sign * handOffset);
+      bar(nose, end, anchor, .010).userData.component = 'nose-grip-mount';
+      // Connect each ear's internal perimeter to the same hoop nodes.
+      bar(nose, anchor, mapping(.164, .40 + y, 0), .008).userData.component = 'nose-ear-link';
+      return end;
+    });
+    const handle = bar(nose, ends[0], ends[1], handleDiameter / 2, grip);
+    Object.assign(handle.userData, {
+      component: 'nose-grip', clockHour: sign < 0 ? 3 : 9,
+      coreOuterDiameterM: .020, proposedTubeWallM: .001,
+    });
+    hands.push(handle.position.toArray());
   }
-  nose.handleLengths = [.27, .27];
+  nose.handleLengths = [handleLength, handleLength];
   nose.carrier = {
-    position: [.43, -nose.home.position[1], 0],
+    position: [.60, -nose.home.position[1], 0],
     facing: [-1, 0, 0],
-    hands: [[.255, noseGripY, -.25], [.255, noseGripY, .25]],
+    hands, gripAxis: [0, 1, 0],
     referenceHeightM: 1.70,
-    gripHeightLocalM: noseGripY,
-    gripHeightWorldM: nose.home.position[1] + noseGripY,
-    gripLengthM: .27,
-    gripOuterDiameterM: .034,
-    handSeparationM: .50,
-    minimumFingerClearanceM: .061,
+    gripHeightLocalM: hands[0][1],
+    gripHeightWorldM: nose.home.position[1] + hands[0][1],
+    gripLengthM: handleLength,
+    gripOuterDiameterM: handleDiameter,
+    handSeparationM: 2 * handOffset,
+    minimumFingerClearanceM: Math.sqrt(hoopRadius ** 2 - (handleLength / 2) ** 2) - .010 - handOffset - handleDiameter / 2,
     referenceHeadTopM: 1.70,
     earUpperOuterAtHomeM: 1.76,
     earUpperInnerAtHomeM: 1.732,
     nominalHeadClearanceToEarRimM: .032,
     noseRoofAtHomeM: 1.86,
-    status: 'Posición de transporte elevada: remate de orejas por encima de una referencia adulta de 1,70 m y dos agarres a 1,05 m del suelo, junto al borde inferior de las orejas. Ajustar y ensayar con el portador real.',
+    status: 'Las dos manijas verticales quedan a la altura del centro del cono. La platina inferior une los extremos del aro, delante del portador. Comprobar agarre, equilibrio y espacio de paso con el intérprete real.',
   };
   function buildFin(piece, sign) {
     // Stations run across the chord. Adjacent stations form one continuous face.
@@ -450,8 +463,9 @@ export function buildShip(THREE, options = {}) {
       for (const offset of [-halfSkin, halfSkin]) {
         const rootY = face * (rootHalfSpacing + offset);
         const tipY = face * (halfSkin + offset);
-        ribbon([[-halfChord, halfChord, rootY, rootZ], [tipFront, halfChord, tipY, tipZ]],
+        const skin = ribbon([[-halfChord, halfChord, rootY, rootZ], [tipFront, halfChord, tipY, tipZ]],
           red, 'fin-skin', offset > 0 ? skinArea : 0);
+        if (offset > 0) Object.assign(skin.userData, { paintZone: 'alerones', rootZ });
       }
       const y = face * rootHalfSpacing;
       for (const start of fin.tabStarts) {
@@ -492,8 +506,7 @@ export function buildShip(THREE, options = {}) {
   }
   function buildDoor(piece, sign, tail) {
     const outer = roundedRect(-.35, 0, .70, 1.10, .115);
-    const circular = windowShape === 'circular' || windowShape === 'circle';
-    const hole = tail ? null : circular ? circle(0, .91, .13) : roundedRect(-.215, .78, .43, .26, .065);
+    const hole = tail ? null : circle(0, .91, .13);
     const mapping = (x, y, z) => {
       const angle = Math.asin((y - .55) / fuselageRadius);
       const middleRadius = fuselageRadius - panelDepth / 2;
@@ -518,10 +531,10 @@ export function buildShip(THREE, options = {}) {
       for (const p of sampleBoundary(hole, .008)) {
         for (const z of [-panelDepth / 2, panelDepth / 2]) apertureBox.expandByPoint(mapping(p.x, p.y, z));
       }
-      piece.windowDimensions = { width: circular ? .26 : .43, height: .26 };
+      piece.windowDimensions = { width: .26, height: .26 };
       piece.windowOpening = {
-        shape: circular ? 'circular' : 'rounded',
-        widthM: circular ? .26 : .43, heightM: .26,
+        shape: 'circular',
+        widthM: .26, heightM: .26,
         bottomInputM: .78, topInputM: 1.04,
         localBounds: { min: apertureBox.min.toArray(), max: apertureBox.max.toArray() },
         bottomAtHomeM: piece.home.position[1] + apertureBox.min.y,
@@ -535,7 +548,7 @@ export function buildShip(THREE, options = {}) {
     const side = sign < 0 ? 'izquierda' : 'derecha';
     const piece = newPiece('ventana-' + side, 'Compuerta con ventana ' + side,
       [.48, .95, sign * .67], { alto: 1.10, ancho: .70, espesor: panelDepth },
-      'Compuerta curva de 110 × 70 × 3,5 cm, hueca y redondeada. Ventana intercambiable y apoyo de medio antebrazo y empuñadura tipo escudo; el respaldo admite la otra mano. El portador camina hacia la nariz con el panel a su costado.', .55);
+      'Compuerta curva de 110 × 70 × 3,5 cm, hueca y redondeada. Ventana circular de 26 cm de diámetro. El apoyo del antebrazo y la empuñadura quedan bajo la ventana. El portador camina hacia la nariz con el panel a su costado.', .55);
     piece.windowDoor = true;
     piece.sideSign = sign;
     buildDoor(piece, sign, false);
@@ -563,18 +576,8 @@ export function buildShip(THREE, options = {}) {
       buildFin(piece, piece.sideSign);
     }
   }
-  function setWindowShape(shape) {
-    windowShape = shape;
-    for (const piece of pieces.filter(p => p.windowDoor)) {
-      while (piece.group.children.length) {
-        const mesh = piece.group.children[0];
-        piece.group.remove(mesh);
-        mesh.geometry?.dispose();
-      }
-      piece.skins.length = piece.frames.length = piece.glazing.length = 0;
-      buildDoor(piece, piece.sideSign, false);
-    }
-  }
+  // Older saved scenes may request rectangular openings. N20-7 has one shape.
+  function setWindowShape() { return 'circular'; }
   function setGlazing(enabled) {
     glazingOn = enabled;
     pieces.forEach(p => p.glazing.forEach(mesh => { mesh.visible = enabled; }));
@@ -584,11 +587,11 @@ export function buildShip(THREE, options = {}) {
     piece.group.rotation.fromArray(piece.home.rotation);
   });
   const specs = {
-    revision: 'Nave 2.0 · estudio de cinco piezas', units: 'm',
+    revision: 'Nave 2.0 · N20-7 · estudio de cinco piezas', units: 'm',
     carriers: 5, pieces: 5, skins: 'Dos pieles de PP alveolar de 2 mm y 350 g/m² en compuertas y orejas; funda de poliéster ripstop de 140 g/m² por gajos en la nariz roja.',
     structure: 'Aluminio 6063 tubular de pared 1 mm; agarres fijados al bastidor. Diámetros y fijaciones propuestos para prototipo, pendientes de comprobación con el constructor.',
-    nose: { length: 1.70, height: .90, proposedWidth: 1.00, earLength: .70, earThickness: panelDepth, earOuterRadius: .50, earLift: .10, earEndClearance: .558 },
-    doors: { height: 1.10, width: .70, thickness: panelDepth, outerRadius: fuselageRadius, outerSag: fuselageRadius - Math.sqrt(fuselageRadius ** 2 - .55 ** 2) },
+    nose: { length: 1.70, height: .90, proposedWidth: 1.00, earLength: .70, earThickness: panelDepth, earOuterRadius: .50, earLift: .10, earEndClearance: .558, windows: 0, gripHours: [3, 9], lowerPlate: plate },
+    doors: { height: 1.10, width: .70, thickness: panelDepth, outerRadius: fuselageRadius, outerSag: fuselageRadius - Math.sqrt(fuselageRadius ** 2 - .55 ** 2), windows: 2, windowDiameter: .26 },
     fins: fin,
     decisions: ['Las orejas y las cuatro compuertas tienen 3,5 cm de espesor exterior total en sus paneles curvos por la última medida indicada.', 'El ancho exterior de nariz de 1 m es una propuesta de estudio.', 'Las compuertas de cola llevan cuatro pasos estrechos para las pestañas de su alerón.', 'El acristalamiento de las ventanas se puede quitar para dejar el hueco abierto.'],
   };

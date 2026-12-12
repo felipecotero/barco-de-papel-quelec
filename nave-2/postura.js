@@ -1,4 +1,4 @@
-import { prepareNaveHumanFigures } from './humanos-nave.js?v=N20-3';
+import { prepareNaveHumanFigures } from './humanos-nave.js?v=N20-7';
 
 // Anatomy from the workshop's existing MakeHuman CC0 assets. This is a
 // dimensional carrying study, not a motion-capture animation or load approval.
@@ -57,13 +57,14 @@ export async function createCarrierStudy(THREE, pieces, invalidate = () => {}) {
         gripAxes[freeArm] = cfg.rearGripAxis || [0, 1, 0];
       }
     } else {
-      // Longitudinal nose grips: keep the elbows beside the torso, below
-      // the portholes, with the wrists above the padded rail.
+      // At 3 and 9 o'clock both hands wrap vertical handles, thumbs up.
+      // The bent elbows stay below the wrists, inside the curved ear panels.
       for (const side of ['L', 'R']) {
-        handDirections[side] = [-.35, -.94, 0];
-        elbowHints[side] = [1, -.5, 0];
-        palmSideOffsets[side] = 0;
-        gripAxes[side] = [1, 0, 0];
+        const sign = side === 'L' ? 1 : -1;
+        handDirections[side] = [-1, .5, sign * .3];
+        elbowHints[side] = [0, -1, sign * .2];
+        palmSideOffsets[side] = .055;
+        gripAxes[side] = cfg.gripAxis;
       }
     }
     const feet = {};
@@ -80,7 +81,8 @@ export async function createCarrierStudy(THREE, pieces, invalidate = () => {}) {
       height, hip, shoulder, head,
       face: cfg.facing || [-1, 0, 0],
       arms: { L: hands[0], R: hands[1] }, feet,
-      holder: holders, gripAxis: [1, 0, 0],
+      holder: holders, gripAxis: cfg.gripAxis,
+      fingerRadiusM: isShield ? undefined : cfg.gripOuterDiameterM / 2 + .008 * s,
       handDirections, elbowHints, palmSideOffsets, gripAxes,
     });
     info.carrierPose = { bodyOffsetM, groundPosition: [...base], holdMode: isShield ? holdMode : 'two-hands', carryingArm: arm || null };

@@ -54,11 +54,15 @@ export function estimateShip(pieces, glazing = true) {
       { id: 'pp', label: 'Dos pieles de PP y remates', quantity: ppArea, unit: 'm²', mass: ppArea * MATERIALS.pp.kgM2 },
       ...(fabricArea ? [{ id: 'fabric', label: 'Funda roja de ripstop por gajos', quantity: fabricArea, unit: 'm²', mass: fabricArea * MATERIALS.fabric.kgM2 }] : []),
       ...tubeItems.map(t => ({ id: 'tube-' + t.diameter, label: 'Aluminio Ø' + Math.round(t.diameter * 1000) + ' × 1 mm', quantity: t.length, unit: 'm', mass: t.mass })),
-      ...(plateVolume ? [{ id: 'cradle', label: 'Abrazadera y apoyos de aluminio', quantity: plateVolume * 1e6, unit: 'cm³', mass: plateVolume * MATERIALS.aluminum.kgM3 }] : []),
+      ...(plateVolume ? [{
+        id: piece.id === 'nariz' ? 'nose-lower-plate' : 'cradle',
+        label: piece.id === 'nariz' ? 'Platina inferior de aluminio · 40 × 3 mm' : 'Abrazadera y apoyos de aluminio',
+        quantity: plateVolume * 1e6, unit: 'cm³', mass: plateVolume * MATERIALS.aluminum.kgM3,
+      }] : []),
       ...(glazingArea ? [{ id: 'glazing', label: 'Ventana A-PET de 0,5 mm', quantity: glazingArea, unit: 'm²', mass: glazingArea * MATERIALS.glazing.kgM2 }] : []),
       // Allowances are stated mass budgets, not invented foam/paint densities.
       { id: 'padding', label: i === 0 ? 'Acolchado, ribetes y tapas · provisión' : 'Acolchado, correa, hebilla y tapas · provisión', quantity: 1, unit: 'juego', mass: .12 },
-      { id: 'joints', label: 'Uniones, tornillería y placas · provisión', quantity: 1, unit: 'juego', mass: i === 0 ? .30 : i > 2 ? .25 : .22 },
+      { id: 'joints', label: i === 0 ? 'Uniones y tornillería · provisión' : 'Uniones, tornillería y placas · provisión', quantity: 1, unit: 'juego', mass: i === 0 ? .30 : i > 2 ? .25 : .22 },
       { id: 'finish', label: 'Acabado, adhesivo y costuras · provisión', quantity: 1, unit: 'juego', mass: i === 0 ? .20 : i > 2 ? .18 : .14 },
     ];
     const subtotal = lines.reduce((n, l) => n + l.mass, 0), reserve = subtotal * .15;
