@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-isWIkYAOhVza0UsIDi9BkwedxIatNYPCMYOXUeMOOEk='; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-gFsTP7qBNXiYVGy9LuWtluTFcrheJNY75co/OZKmLMs='; connect-src 'none'">
 <title>Del taller a la plaza · Quelec y la semilla del futuro</title>
 <meta name="description" content="Diecisiete historias de utilería de Quelec y la semilla del futuro. Compara los bocetos con las fotos y los videos del taller, los ensayos y la plaza.">
 <meta name="theme-color" content="#091421">
 <meta property="og:title" content="Del taller a la plaza · Quelec y la semilla del futuro">
 <meta property="og:description" content="Diecisiete historias de utilería en dibujos, fotografías y videos de ensayo. Bogotá, 2026.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://felipecotero.github.io/barco-de-papel-quelec/del-taller-a-la-plaza/media/e14.webp">
-<meta property="og:image:alt" content="La cama de la Abuela en el aire sobre la pasarela de la Santa María">
+<meta property="og:image" content="https://felipecotero.github.io/barco-de-papel-quelec/del-taller-a-la-plaza/media/e19.webp">
+<meta property="og:image:alt" content="La flor abierta en La Santa María">
 <style>
 @font-face{font-family:Montserrat;src:url("media/Montserrat-Regular.woff2") format("woff2");font-display:swap}
 *{box-sizing:border-box}
@@ -184,7 +184,7 @@ h1{font-size:clamp(48px,12vw,65px);margin:12px 0 20px}h1 br{display:none}h1 i{di
 @media(max-width:800px){.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:span 2}.filters .pill{justify-self:start}.filters input,.filters select{font-size:16px}.types{gap:7px}.types button{padding:0 13px}.filters .pill{min-height:38px}.filters{margin-bottom:8px}}
 
 .cover{border-radius:0; margin-inline:calc(-1 * var(--pad))}
-.cover img{object-position:24% 50%}
+.cover img{object-position:center 48%;object-fit:contain;width:57%;background:radial-gradient(ellipse at center,#79345866,#080c16 72%)}@media(max-width:640px){.cover img{width:100%}}
 .cover:before{background:linear-gradient(90deg,#080c16 0%,#080c16 22%,transparent 53%),linear-gradient(0deg,#04061288,transparent 25%)}
 @media(max-width:640px){.cover:before{background:linear-gradient(0deg,#080c16 30%,transparent 72%)}}
 #viewer .reader{max-width:none}
@@ -226,8 +226,8 @@ h1{font-size:clamp(48px,12vw,65px);margin:12px 0 20px}h1 br{display:none}h1 i{di
 <div class="wrap">
 <header><a href="../bitacora.html" class="brand" aria-label="Volver a la Bitácora de Quelec"><svg aria-hidden="true" viewBox="0 0 64 54"><path d="M2 24L21 46H45L62 24 32 34ZM14 28L31 7 52 28M31 7L32 34M21 46L32 34 45 46M3 50Q11 46 19 50T35 50T51 50T63 50M49 3V13M44 8H54"/></svg><span>Quelec y la semilla del futuro<small>← Volver a la Bitácora</small></span></a><button class="pill" id="openSaved"><span class="star">☆</span><span><span class="long">Mi </span>selección</span><span id="nSaved">0</span></button></header>
 <main>
-<section class="cover"><img src="media/e14.webp" alt="La cama de la Abuela, iluminada de dorado, vuela sobre la pasarela azul de la plaza"><div class="coverText"><div class="tag">Bitácora visual · Bogotá 2026</div><h1>Del taller<br> <i>a la plaza</i></h1><button id="start" class="primary">El día del estreno <span aria-hidden="true">↗</span></button></div><span class="coverNote">Plaza de la Santa María &nbsp; · &nbsp; 12 dic 2026</span></section>
-<div style="margin-top:20px"><a class="pill" href="../cuarto.html">Ensayo visual · El cuarto de la Abuela ↗</a></div>
+<section class="cover"><img src="media/e19.webp" alt="La flor de la plaza y las luces de Bogotá el día del estreno"><div class="coverText"><div class="tag">Bitácora visual · Bogotá 2026</div><h1>Del taller<br> <i>a la plaza</i></h1><button id="start" class="primary">El día del estreno <span aria-hidden="true">↗</span></button></div><span class="coverNote">Plaza de la Santa María &nbsp; · &nbsp; 12 dic 2026</span></section>
+<div style="margin-top:20px"><a class="pill" href="../siembra.html">Ensayo visual · Lo que sembramos hoy ↗</a></div>
 <div class="line" id="navegar"><h2>Objetos y ensayos</h2><span id="countSummary" class="dim">175 fotos · 62 videos · 2 secuencias · 9 referencias de arte</span></div>
 <nav class="types" aria-label="Explorar la colección">
 <button id="tab-historias" class="pill" aria-pressed="true">17 historias</button>
@@ -460,7 +460,7 @@ $('mark').onclick=()=>{
  try{localStorage.setItem(keyName,JSON.stringify([...marks]));storageOK=true}catch{storageOK=false}
  markLabel();strip()
 }
-$('start').onclick=()=>openSlide(byId('e14'),groups[byId('e14')].keys.indexOf('e14'))
+$('start').onclick=()=>openSlide(byId('e19'),groups[byId('e19')].keys.indexOf('e19'))
 $('close').onclick=()=>viewer.close();viewer.onclose=()=>{
  if(viewer.open)return
  stop();stage.replaceChildren();$('pair').replaceChildren()

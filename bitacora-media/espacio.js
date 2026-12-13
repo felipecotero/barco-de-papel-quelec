@@ -74,7 +74,7 @@ export function crear(canvas,ruta,actual,reducir,fallar){
  gl.outputColorSpace=T.SRGBColorSpace;gl.setClearColor(0x071737);
  const mundo=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.06,180),niebla=new T.FogExp2(0x071935,.046);
  mundo.fog=niebla;
- const {tunel,plaza,vuelo,luz:halo}=arquitectura(mundo);
+ const {tunel,plaza,vuelo,jardines,luz:halo}=arquitectura(mundo);
  const luzGeneral=new T.HemisphereLight(0xfff7ec,0x91c3ef,1.4);mundo.add(luzGeneral);
  function foco(x,y,z,c,f){const l=new T.DirectionalLight(c,f);l.position.set(x,y,z);mundo.add(l)}
  foco(4,6,4,0xffe4bf,1.7);foco(-5,2,-3,0xbbdaff,1.9);foco(1,-2,3,0xffca81,.4);
@@ -87,7 +87,7 @@ export function crear(canvas,ruta,actual,reducir,fallar){
   salas.push({sala,paneles,id:r.id,luces,reflejo})
  }
  let inicio=performance.now(),pos=dist(actual),objetivo=actual,tramo=null,az=0,rot=0,diseno,prev=-100,ultimo=-100,raf=0,perdido=false,brota=null;
- let planta=null;
+ let planta=null,crecimiento=0;
  function llegada(){
   if(planta)return;
   planta=flor(T,'#ff7790');planta.position.set(0,suelo+.065,0);planta.scale.setScalar(1.32);plaza.add(planta);
@@ -116,15 +116,24 @@ export function crear(canvas,ruta,actual,reducir,fallar){
   const u=suave((pos-133)/21);
   rot=quiet?az:mix(rot,az,1-Math.exp(-min(100,ms-ultimo)/93));
   const movil=diseno.movil;
-  cam.position.set(0,1.45*u,-pos);
-  cam.rotation.order='YXZ';cam.rotation.y=-rot;cam.rotation.x=mix(movil?-.093:-.047,-.207,u);
+  // Se sobrevuela el valle. Al sembrar, la cámara se eleva para incluir los barrios.
+  crecimiento=brota==null?(tramo?.salida||0)*suave((pos-146)/8):quiet?1:clamp((ms-brota)/5300);
+  const germina=crecimiento;
+  const abrir=suave((germina-.25)/.75), cruzar=rapidez*(1-u);
+  const cima=sin(PI*u),eje=sin(pos*.27);
+  cam.position.set(.32*eje*cruzar,.44*cruzar+u*1.06+8.7*cima+4.74*abrir,-pos+4*abrir);
+  cam.rotation.order='YXZ';cam.rotation.y=-rot;
+  cam.rotation.x=mix(movil?-.093:-.047,movil?-.30:-.25,u)-.107*cruzar-.312*cima-.035*abrir;
+  cam.rotation.z=.018*cruzar*eje;
   cam.far=180;
   niebla.density=mix(.049,.009,u);
   niebla.color.setRGB(.002+.1*u,.009+.042*u,.032+.065*u);
   plaza.visible=pos>=138;tunel.visible=pos<153;
   vuelo(cam,pos,rapidez,lado,canvas.clientWidth,canvas.clientHeight);
   if(plaza.visible){
-   llegada();planta.userData.actualizar(brota==null?.18:mix(.18,1,quiet?1:suave((ms-brota)/3100)))
+   llegada();
+   planta.userData.actualizar(mix(.18,1,suave(germina*1.52)));
+   jardines(suave((germina-.13)/.87))
   }
   for(let i=0;i<salas.length;i++){
    const {paneles,sala,id,luces,reflejo}=salas[i],d=pos-dist(i);
@@ -161,7 +170,7 @@ export function crear(canvas,ruta,actual,reducir,fallar){
  }
  function tick(ms){
   raf=0;if(perdido||document.hidden)return;
-  const accion=tramo||Math.abs(rot-az)>.001||ms-inicio<1700||(brota!=null&&ms-brota<3300);
+  const accion=tramo||Math.abs(rot-az)>.001||ms-inicio<1700||(brota!=null&&ms-brota<5550);
   if(ms-prev>=(accion?0:reducir.matches?250:40)){avanzar(ms);prev=ms}
   raf=requestAnimationFrame(tick)
  }
@@ -172,15 +181,18 @@ export function crear(canvas,ruta,actual,reducir,fallar){
  ajustar();avanzar(inicio);despertar();
  return {
   ir(i){
-   objetivo=i;az=0;rot%=2*PI;if(rot>PI)rot-=2*PI;if(rot< -PI)rot+=2*PI;brota=null;
+   const yaAbierta=crecimiento;objetivo=i;az=0;rot%=2*PI;if(rot>PI)rot-=2*PI;if(rot< -PI)rot+=2*PI;brota=null;
    const b=dist(i);
    if(reducir.matches){tramo=null;pos=b;rot=0}
-   else tramo={a:pos,b,ms:performance.now(),dur:min(2900,850+Math.abs(pos-b)*36)};
+   else tramo={a:pos,b,salida:yaAbierta,ms:performance.now(),dur:i===12||pos>133?3550:min(3200,1190+Math.abs(pos-b)*39)};
    despertar()
   },
   centrar(){rot%=PI*2;if(rot>PI)rot-=2*PI;if(rot< -PI)rot+=2*PI;az=0;despertar()},
   mirar(d){az=objetivo===12?az+d:clamp(az+d,-1.29,1.29);despertar()},
-  flor(){brota=performance.now();despertar()},
+  flor(){
+   if(objetivo!==12)return;
+   brota=tramo?tramo.ms+tramo.dur:performance.now();despertar()
+  },
   tocar(x,y){
    if(tramo)return null;
    const r=canvas.getBoundingClientRect();

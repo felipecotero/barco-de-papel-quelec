@@ -1,3 +1,6 @@
+import {cerros} from './cerros.js';
+import {nubes} from './nubes.js';
+import {bogota} from './bogota.js';
 import * as T from '../vendor/three.module.js';
 const PI=Math.PI,tau=2*PI,{sin,cos}=Math;
 export const fin=144, centro=-165, suelo=-2.6;
@@ -96,7 +99,7 @@ function estrellas(){
  const g=new T.InstancedBufferGeometry(),datos=[];
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));
  g.setIndex([0,1,2,0,2,3]);
- for(let i=0;i<1480;i++)datos.push(rand()*tau,rand(),rand(),rand());
+ for(let i=0;i<1030;i++)datos.push(rand()*tau,rand(),rand(),rand());
  g.setAttribute('semilla',new T.InstancedBufferAttribute(new Float32Array(datos),4));
  g.instanceCount=datos.length/4;
  const uni={viaje:{value:0},rapidez:{value:0},lado:{value:1},luz:{value:1},resolucion:{value:new T.Vector2(1,1)}};
@@ -123,7 +126,7 @@ function estrellas(){
      float largo=length(delta);
      vec2 eje=largo>.001?delta/largo:dir;
      float fuerza=semilla.z*semilla.z;
-     float ancho=(1.6+2.5*fuerza)*(.81+.19*rapidez)*clamp(min(resolucion.x,resolucion.y)/640.,.77,1.55);
+     float ancho=(2.2+3.25*fuerza)*(1.+1.58*rapidez)*clamp(min(resolucion.x,resolucion.y)/640.,.77,1.55);
      cola=largo/ancho;
      local=vec2(mix(-1.,cola+1.,position.x*.5+.5),position.y);
      vec2 xy=p+ancho*(local.x*eje+local.y*vec2(-eje.y,eje.x));
@@ -140,13 +143,16 @@ function estrellas(){
    void main(){
      vec2 p=vec2(local.x-clamp(local.x,0.,cola),local.y);
      float r=dot(p,p);
-     float brillo=exp(-22.*r)+.15*exp(-3.8*r);
+     float difusion=smoothstep(1.,7.,cola);
+     float brillo=mix(exp(-16.*r)+.12*exp(-4.*r),
+        .28*exp(-18.*r)+.135*exp(-5.*r)+.028*exp(-2.*r),difusion);
+     brillo*=1.-smoothstep(.65,1.,r);
      float punta=clamp((local.x+1.)/(cola+1.),0.,1.);
-     float perfil=mix(1.,.035+.965*punta,smoothstep(0.,6.,cola));
+     float perfil=mix(1.,smoothstep(.0,.61,punta)*(1.-.48*smoothstep(.82,1.,punta)),difusion);
      gl_FragColor=vec4(tinta.rgb,tinta.a*perfil*brillo);
    }`
  });
- const obj=new T.Mesh(g,mat);obj.frustumCulled=false;obj.renderOrder=110;
+ const obj=new T.Mesh(g,mat);obj.frustumCulled=false;obj.renderOrder=-60;
  return {obj,uni}
 }
 
@@ -157,13 +163,16 @@ export function arquitectura(scene){
   map:textura(3072,1536,noche),side:T.BackSide,fog:false,transparent:true,depthWrite:false
  }));
  const {obj,uni}=estrellas();tunel.add(cielo,obj);
+ const relieve=cerros(T,tunel),bruma=nubes(T,tunel);
  function vuelo(cam,pos,rapidez,lado,w,h){
+  relieve(cam,pos,rapidez,lado);bruma(pos,rapidez);
   const t=Math.max(0,Math.min(1,(pos-138)/15));
   const noche=1-t*t*(3-2*t);
   cielo.position.copy(cam.position);cielo.material.opacity=noche;
   // Al dejar atrás la última sala, la madrugada de la plaza atraviesa el cielo nocturno.
   cielo.renderOrder=pos>=138?100:-100;cielo.material.depthTest=pos<138;
-  uni.viaje.value=pos*.024;uni.rapidez.value=rapidez;uni.lado.value=lado;uni.luz.value=noche;
+  uni.viaje.value=pos*.024;uni.rapidez.value=rapidez;uni.lado.value=lado;const apagar=Math.max(0,Math.min(1,(138-pos)/6));
+  uni.luz.value=noche*apagar*apagar*(3-2*apagar);
   uni.resolucion.value.set(w,h)
  }
  function luz(parent,x,y,z,w,h,c,o){
@@ -171,7 +180,8 @@ export function arquitectura(scene){
   const sprite=new T.Sprite(mat);sprite.scale.set(w,h,1);sprite.position.set(x,y,z);parent.add(sprite);return sprite
  }
  crearPlaza(plaza,luz);
- return {tunel,plaza,vuelo,luz}
+ const jardines=bogota(T,plaza);
+ return {tunel,plaza,vuelo,luz,jardines}
 }
 function crearPlaza(plaza,luz){
  plaza.position.z=centro;
