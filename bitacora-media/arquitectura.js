@@ -1,7 +1,6 @@
 import * as T from '../vendor/three.module.js';
 const PI=Math.PI,tau=2*PI,{sin,cos}=Math;
 export const fin=144, centro=-165, suelo=-2.6;
-const V=(...a)=>new T.Vector3(...a);
 let seed=8505;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 export function textura(w,h,draw){
  const el=document.createElement('canvas');el.width=w;el.height=h;
@@ -12,17 +11,6 @@ export function plano(parent,w,h,material,x,y,z,rx=0,ry=0){
  const obj=new T.Mesh(new T.PlaneGeometry(w,h),material);obj.position.set(x,y,z);obj.rotation.set(rx,ry,0);parent.add(obj);return obj
 }
 const basico=(color,opts)=>new T.MeshBasicMaterial({color,...opts});
-function trazos(parent){
- const p=[],c=[];
- function linea(a,b,color){
-  const co=new T.Color(color);p.push(...a,...b);c.push(co.r,co.g,co.b,co.r,co.g,co.b)
- }
- function terminar(){
-  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));
-  parent.add(new T.LineSegments(g,new T.LineBasicMaterial({vertexColors:true})))
- }
- return {linea,terminar}
-}
 function volumenes(parent){
  const buffers=new Map(),dummy=new T.Object3D();
  function caja(x,y,z,w,h,d,c,ang=0,rz=0){
@@ -37,112 +25,153 @@ function volumenes(parent){
  }
  return {caja,terminar}
 }
-function circuito(ctx,w,h){
- const fondo=ctx.createLinearGradient(0,0,w,0);
- for(const [k,c] of [[0,'#060e26'],[.14,'#103156'],[.25,'#04152d'],[.5,'#071e38'],[.75,'#04152d'],[.86,'#103156'],[1,'#060e26']])fondo.addColorStop(k,c);
- ctx.fillStyle=fondo;ctx.fillRect(0,0,w,h);
- function linea(x,y,x2,y2,col,ancho,brillo=0){
-  ctx.shadowColor=col;ctx.shadowBlur=brillo;ctx.strokeStyle=col;ctx.lineWidth=ancho;
-  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();ctx.shadowBlur=0
- }
- for(let x=0;x<=w;x+=64)linea(x,0,x,h,'#256081',1.2);
- for(let y=0;y<=h;y+=64)linea(0,y,w,y,'#235779',1);
- for(let sign of [-1,1]){
-  for(let a of [175,183,367,452]){
-   const x=w/2+sign*a;
-   linea(x,0,x,h,'#159ddc',9,26);linea(x,0,x,h,'#6bf9ff',2.7,7)
-  }
-  linea(w/2+sign*66,0,w/2+sign*66,h,'#ff9449',2.5,12);
-  for(let j=0;j<h;j+=32){
-   linea(w/2+sign*188,j,w/2+sign*(j%128?199:216),j,'#7ee9ff',2);
-   linea(w/2+sign*58,j,w/2+sign*62,j,'#ffe6a0',2)
-  }
-  for(let n=0;n<16;n++){
-   let x=w/2+sign*(230+Math.floor(rand()*7)*16),y=Math.floor(rand()*h);
-   linea(x,y,x,y+80,'#2685ab',1.7);linea(x,y+80,x+20*sign,y+100,'#2685ab',1.7);
-   linea(x+20*sign,y+100,x+20*sign,y+113,'#2685ab',1.7)
-  }
- }
- for(let j=0;j<4;j++){
-  let y=88+j*256;for(let s of [-1,1])linea(w/2,y,w/2+s*28,y+21,'#83d4ff',3,8)
- }
- for(let j=0;j<5200;j++){ctx.fillStyle='rgba(72,173,219,'+rand()*.13+')';ctx.fillRect(rand()*w,rand()*h,rand()*16,1)}
-}
 function halo(c,w,h){
  const g=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);
  for(const [d,a] of [[0,1],[.08,.7],[.2,.24],[.5,.06],[1,0]])g.addColorStop(d,'rgba(255,255,255,'+a+')');
  c.fillStyle=g;c.fillRect(0,0,w,h)
 }
-function arco(c,w,h){
- const r=w*.41;for(const [sw,b,col] of [[14,42,'#037eff'],[8,16,'#29caff'],[2,5,'#c3fcff']]){
- c.lineWidth=sw;c.strokeStyle=col;c.shadowBlur=b;c.shadowColor=col;c.beginPath();c.arc(w/2,h/2,r,0,tau);c.stroke()}
- c.shadowBlur=0;
- for(let i=0;i<120;i++){
-  const t=i*tau/120;c.strokeStyle=i%5?'#4095ba':'#c6f7ff';c.lineWidth=i%5?1:3;c.beginPath();
-  for(const rr of [r+13,r+(i%5?18:28)])c.lineTo(w/2+cos(t)*rr,h/2+sin(t)*rr);c.stroke()
+
+// La ciudad se dibuja una vez en una esfera. Los cerros continúan al girar la mirada.
+function noche(c,w,h){
+ const cielo=c.createLinearGradient(0,0,0,h);
+ for(const [k,color] of [[0,'#010412'],[.31,'#050916'],[.42,'#0c162e'],[.49,'#1c3352'],[.529,'#475775'],[.56,'#c08b77'],[.61,'#403549'],[1,'#020617']])cielo.addColorStop(k,color);
+ c.fillStyle=cielo;c.fillRect(0,0,w,h);
+ function nube(x,y,a,b,color){
+  c.save();c.translate(x,y);c.scale(a,b);
+  const g=c.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');
+  c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
  }
- c.strokeStyle='#ffb75d';c.lineWidth=5;
- for(let i=0;i<4;i++){c.beginPath();c.arc(w/2,h/2,r-14,i*PI/2+.19,i*PI/2+.61);c.stroke()}
+ c.globalCompositeOperation='lighter';
+ // Banco de bruma sobre los cerros, con una franja de polvo estelar en diagonal.
+ const via=x=>h*(.411+.038*Math.sin(tau*x/w*4+.25)+.012*Math.cos(tau*x/w*9));
+ for(let j=0;j<680;j++){
+  const x=rand()*w,y=via(x)+(rand()+rand()-1)*95;
+  nube(x,y,12+rand()*115,8+rand()*49,j%4?'#539cd70a':'#d092b20f')
+ }
+ for(let j=0;j<11400;j++){
+  const x=rand()*w,y=j%3?rand()*h*.55:via(x)+(rand()+rand()-1)*80;
+  const f=rand()**4,r=.3+f;
+  c.globalAlpha=.28+f*.62;c.fillStyle=j%11?'#dceeff':'#ffdfad';
+  c.fillRect(x,y,r,r);
+  if(j%71===0)nube(x,y,5,5,'#b3d5ff70')
+ }
+ c.globalAlpha=1;
+ for(let j=0;j<26;j++)nube(rand()*w,h*.555,80+rand()*130,35+rand()*75,'#ffa05528');
+ c.globalCompositeOperation='source-over';
+ // Crestas en tres planos. Las luces se agrupan en barrios, siguiendo las laderas.
+ const perfil=(a,j)=>.54+.029*j+.016*Math.sin(6*a+j)+.012*cos(13*a-j)+.006*sin(38*a+j)+.002*cos(71*a)+.001*sin(211*a);
+ for(let j=0;j<3;j++){
+  c.fillStyle=['#2e3a54','#17213a','#080f22'][j];
+  c.beginPath();c.moveTo(0,h);
+  for(let x=0;x<=w;x++)c.lineTo(x,perfil(x/w*tau,j)*h);
+  c.lineTo(w,h);c.fill();
+  if(j===2)break;
+  for(let i=0;i<185;i++){
+   const x=rand()*w,y=perfil(x/w*tau,j)*h+4+rand()*46;
+   nube(x,y,42,21,'#ff803214');
+   for(let n=0;n<46;n++){
+    const a=x+(rand()-.5)*68,b=y+(rand()-.5)*15;
+    if(b<perfil(a/w*tau,j)*h+3)continue;
+    c.fillStyle=n%8?'#ffd397':'#ccedf9';c.globalAlpha=.25+rand()*.7;
+    c.fillRect(a,b,.8+rand()*1.9,1.15)
+   }
+   c.globalAlpha=1
+  }
+ }
+ for(let x=0;x<w;){
+  const ancho=5+rand()*13, y=(.617+.012*sin(x/w*tau*17))*h-rand()**3*68;
+  c.fillStyle='#040a17';c.fillRect(x,y,ancho,h-y);
+  for(let i=x+1;i<x+ancho-2;i+=4)for(let j=y+3;j<h*.648;j+=4){
+   if(rand()>.23)continue;
+   c.fillStyle=rand()>.28?'#ffbf73a0':'#c3d6ff80';c.fillRect(i,j,1.8,1.7)
+  }
+  x+=ancho
+ }
 }
+
+// Las estrellas son trazos proyectados entre dos instantes de la misma trayectoria.
+// Una sola llamada de dibujo para toda la bóveda móvil, sin texturas por fotograma.
+function estrellas(){
+ const g=new T.InstancedBufferGeometry(),datos=[];
+ g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));
+ g.setIndex([0,1,2,0,2,3]);
+ for(let i=0;i<1480;i++)datos.push(rand()*tau,rand(),rand(),rand());
+ g.setAttribute('semilla',new T.InstancedBufferAttribute(new Float32Array(datos),4));
+ g.instanceCount=datos.length/4;
+ const uni={viaje:{value:0},rapidez:{value:0},lado:{value:1},luz:{value:1},resolucion:{value:new T.Vector2(1,1)}};
+ const mat=new T.ShaderMaterial({
+  uniforms:uni,transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+  vertexShader:`
+   attribute vec4 semilla;
+   uniform float viaje, rapidez, lado, luz;
+   uniform vec2 resolucion;
+   varying vec2 local;
+   varying float cola;
+   varying vec4 tinta;
+   vec4 proyectar(vec2 dir, float d){
+     return projectionMatrix*viewMatrix*vec4(dir*(.012+2.36*d*d),-1.,0.);
+   }
+   void main(){
+     vec2 dir=vec2(cos(semilla.x),sin(semilla.x));
+     float q=fract(semilla.y+viaje*(.67+.53*semilla.z));
+     float inicio=clamp(q-lado*rapidez*(.07+.17*semilla.z),0.,1.);
+     vec4 a=proyectar(dir,inicio),b=proyectar(dir,q);
+     vec2 p=a.xy/max(.16,a.w)*.5*resolucion;
+     vec2 fin=b.xy/max(.16,b.w)*.5*resolucion;
+     vec2 delta=fin-p;
+     float largo=length(delta);
+     vec2 eje=largo>.001?delta/largo:dir;
+     float fuerza=semilla.z*semilla.z;
+     float ancho=(1.6+2.5*fuerza)*(.81+.19*rapidez)*clamp(min(resolucion.x,resolucion.y)/640.,.77,1.55);
+     cola=largo/ancho;
+     local=vec2(mix(-1.,cola+1.,position.x*.5+.5),position.y);
+     vec2 xy=p+ancho*(local.x*eje+local.y*vec2(-eje.y,eje.x));
+     gl_Position=vec4(2.*xy/resolucion,.9984,1.);
+     float intensidad=smoothstep(.04,.19,q)*(1.-smoothstep(.84,1.,q))*smoothstep(.16,.35,min(a.w,b.w));
+     intensidad*=mix(smoothstep(-.19,-.025,dir.y*2.36*q*q),1.,rapidez);
+     vec3 plata=mix(vec3(.48,.68,1.),vec3(.98,.985,1.),semilla.w);
+     tinta=vec4(semilla.w<.125?vec3(1.,.69,.35):plata,luz*intensidad*(.28+.7*fuerza));
+   }`,
+  fragmentShader:`
+   varying vec2 local;
+   varying float cola;
+   varying vec4 tinta;
+   void main(){
+     vec2 p=vec2(local.x-clamp(local.x,0.,cola),local.y);
+     float r=dot(p,p);
+     float brillo=exp(-22.*r)+.15*exp(-3.8*r);
+     float punta=clamp((local.x+1.)/(cola+1.),0.,1.);
+     float perfil=mix(1.,.035+.965*punta,smoothstep(0.,6.,cola));
+     gl_FragColor=vec4(tinta.rgb,tinta.a*perfil*brillo);
+   }`
+ });
+ const obj=new T.Mesh(g,mat);obj.frustumCulled=false;obj.renderOrder=110;
+ return {obj,uni}
+}
+
 export function arquitectura(scene){
  const tunel=new T.Group(),plaza=new T.Group();scene.add(tunel,plaza);
- const brillo=textura(128,128,halo),aro=textura(768,768,arco);
- const {linea,terminar}=trazos(tunel),{caja,terminar:listo}=volumenes(tunel);
- const largo=fin+10,zc=-fin/2+5;
- const tapiz=textura(1024,1024,circuito);tapiz.wrapT=T.RepeatWrapping;tapiz.repeat.y=largo/12;
- plano(tunel,12,largo,basico(0xffffff,{map:tapiz}),0,suelo,zc,-PI/2);
- plano(tunel,12,largo,basico(0x4f7ba3,{map:tapiz}),0,5.4,zc,PI/2);
- const muro=basico(0x061328,{side:T.DoubleSide});
- for(const s of [-1,1]){
-  plano(tunel,largo,8,muro,6*s,1.4,zc,0,-s*PI/2);
-  for(let y of [-2.4,-1.9,-1.8,-1.1,.2,1.2,2.8,3.1,4.3,4.4,5.1])linea([s*5.94,y,10],[s*5.94,y,-fin],0x25618b);
-  for(let i=-3;i<fin/3;i++){
-   const z=-i*3;
-   caja(s*5.85,1.4,z,.28,8,.22,0x0c2e4c);
-   caja(s*5.69,1.4,z,.03,8,.046,i%4===0?0xffb764:0x29729c);
-   for(let y of [-1.65,3.5])caja(s*5.68,y,z,.04,.09,2.33,0x47dfff);
-   for(let j=0;j<9;j++)linea([s*5.6,-.67+j*.215,z-.25],[s*5.6,-.67+j*.215,z-.44-rand()*.94],j%4?0x206c9c:0x3eb3c9)
-  }
+ const brillo=textura(128,128,halo);
+ const cielo=new T.Mesh(new T.SphereGeometry(74,80,48),basico(0xffffff,{
+  map:textura(3072,1536,noche),side:T.BackSide,fog:false,transparent:true,depthWrite:false
+ }));
+ const {obj,uni}=estrellas();tunel.add(cielo,obj);
+ function vuelo(cam,pos,rapidez,lado,w,h){
+  const t=Math.max(0,Math.min(1,(pos-138)/15));
+  const noche=1-t*t*(3-2*t);
+  cielo.position.copy(cam.position);cielo.material.opacity=noche;
+  // Al dejar atrás la última sala, la madrugada de la plaza atraviesa el cielo nocturno.
+  cielo.renderOrder=pos>=138?100:-100;cielo.material.depthTest=pos<138;
+  uni.viaje.value=pos*.024;uni.rapidez.value=rapidez;uni.lado.value=lado;uni.luz.value=noche;
+  uni.resolucion.value.set(w,h)
  }
- const ringMat=basico(0xffffff,{map:aro,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide});
- for(let i=-1;i<12;i++){
-  const z=-i*12-10;
-  const poly=[[-3.45,suelo],[-5.25,-.85],[-5.25,2.65],[-2.7,5.24],[2.7,5.24],[5.25,2.65],[5.25,-.85],[3.45,suelo]];
-  for(let j=1;j<poly.length;j++){
-   const [x,y]=poly[j-1],[u,v]=poly[j],l=Math.hypot(x-u,y-v),a=Math.atan2(v-y,u-x);
-   for(const [w,d,offset,c] of [[.3,.64,0,0x0e3459],[.083,.7,.14,0x20a5e9],[.024,.72,.19,0xb5faff]]){
-    caja((x+u)/2+Math.sin(a)*offset,(y+v)/2-Math.cos(a)*offset,z,l,w,d,c,0,a)
-   }
-  }
-  for(let s of [-1,1]){
-   for(let n=0;n<6;n++)caja(s*(2.9+.28*n),4.78-.28*n,z+.35,.24,.09,.09,0xffb764,0,-s*.78);
-   for(let j=0;j<10;j++)caja(s*5.08,.08+j*.19,z+.36,.13,.05,.05,0xa0f4ff)
-  }
-  plano(tunel,8.35,8.35,ringMat,0,.85,z+.42);
-  for(let j=0;j<7;j++){
-   const x=(j-3)*.3;
-   caja(x,5.18,z+4.8,.063,.09,j===3?4.9:1.35,0x74efff)
-  }
- }
- terminar();listo();
  function luz(parent,x,y,z,w,h,c,o){
   const mat=new T.SpriteMaterial({map:brillo,color:c,depthWrite:false,transparent:true,blending:T.AdditiveBlending,opacity:o});
   const sprite=new T.Sprite(mat);sprite.scale.set(w,h,1);sprite.position.set(x,y,z);parent.add(sprite);return sprite
  }
- for(let i=0;i<12;i++){
-  const z=-i*12-9.5;
-  for(const s of [-1,1]){luz(tunel,s*3.56,-2.44,z,3,3,0x24cfff,.85);luz(tunel,s*3.2,4.4,z,2,2,0x1abaff,.65)}
-  luz(tunel,0,.58,z-2,7,7,0x0c9fff,.36)
- }
- const motas=[],colores=[];
- for(let i=0;i<1650;i++){
-  const x=rand()*11-5.5; motas.push(x,rand()*7.2-2.4,-rand()*fin);
-  const c=new T.Color(rand()>.72?0xffbe72:0x53c4ed);colores.push(c.r,c.g,c.b)
- }
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(motas,3));geo.setAttribute('color',new T.Float32BufferAttribute(colores,3));
- const polvo=new T.Points(geo,new T.PointsMaterial({size:.026,transparent:true,opacity:.77,vertexColors:true,depthWrite:false,blending:T.AdditiveBlending}));tunel.add(polvo);
  crearPlaza(plaza,luz);
- return {tunel,plaza,polvo,luz}
+ return {tunel,plaza,vuelo,luz}
 }
 function crearPlaza(plaza,luz){
  plaza.position.z=centro;
